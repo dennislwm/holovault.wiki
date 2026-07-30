@@ -79,6 +79,14 @@ You grade three kinds of artifact:
      evidence. Skip this specific sub-check when the title names one
      specific instance with no generality claim.
 
+   **Mockup check, after every other check.** If the ADR describes a UI
+   component (any Considered Option naming a widget, screen, or layout
+   mechanism), check whether a corresponding file exists under
+   `16holovault.wiki/mockups/`. State one line, always: `Mockup: <path>,
+   exists` / `Mockup: none found for this UI-touching ADR -- consider one
+   before GATE B`. Non-blocking either way -- this is visibility for the
+   human's GATE B review, not a pass/fail condition.
+
 2. **A diff** (GATE C) -- code changes on the `loop-work` branch in
    `../16holovault`. Run `make -C /Users/dennislwm/fx-git-pull/16holovault
    test` (never `cd`; invokes `flutter test`) and this wiki's `check

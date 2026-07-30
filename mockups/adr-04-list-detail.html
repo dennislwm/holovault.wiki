@@ -1,0 +1,638 @@
+<title>holovault — UI flow mockup</title>
+<style>
+  :root {
+    --bg: #eef0f4;
+    --surface: #ffffff;
+    --surface-2: #f5f6fa;
+    --border: #d7dae2;
+    --text: #1a1d24;
+    --text-dim: #6b7080;
+    --text-faint: #9599a8;
+    --accent-a: #0e9488;
+    --accent-b: #7c5cbf;
+    --accent-a-soft: #0e948814;
+    --accent-b-soft: #7c5cbf14;
+    --chip-bg: #eef0f4;
+    --danger: #b3452c;
+    --frame-bezel: #0d0f13;
+    --frame-notch: #05060a;
+    --tag-bg: #1a1d2408;
+    --tag-border: #1a1d2422;
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #11131a;
+    --surface: #181b24;
+    --surface-2: #1f2330;
+    --border: #2b2f3d;
+    --text: #e7e9ee;
+    --text-dim: #9299ac;
+    --text-faint: #656b7e;
+    --accent-a: #4fd8c9;
+    --accent-b: #a98cf0;
+    --accent-a-soft: #4fd8c920;
+    --accent-b-soft: #a98cf020;
+    --chip-bg: #232735;
+    --danger: #e08165;
+    --frame-bezel: #05060a;
+    --frame-notch: #000000;
+    --tag-bg: #ffffff0a;
+    --tag-border: #ffffff18;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #11131a;
+      --surface: #181b24;
+      --surface-2: #1f2330;
+      --border: #2b2f3d;
+      --text: #e7e9ee;
+      --text-dim: #9299ac;
+      --text-faint: #656b7e;
+      --accent-a: #4fd8c9;
+      --accent-b: #a98cf0;
+      --accent-a-soft: #4fd8c920;
+      --accent-b-soft: #a98cf020;
+      --chip-bg: #232735;
+      --danger: #e08165;
+      --frame-bezel: #05060a;
+      --frame-notch: #000000;
+      --tag-bg: #ffffff0a;
+      --tag-border: #ffffff18;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 40px 24px 80px;
+  }
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  header.intro {
+    margin-bottom: 40px;
+    max-width: 640px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent-a);
+    margin: 0 0 10px;
+  }
+
+  h1 {
+    font-size: 26px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin: 0 0 10px;
+    text-wrap: balance;
+  }
+
+  .intro p {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--text-dim);
+    margin: 0;
+    max-width: 60ch;
+  }
+
+  .flow {
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .screen-block {
+    flex: 0 0 auto;
+    width: 320px;
+  }
+
+  .screen-label {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .screen-label .num {
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-a);
+    background: var(--accent-a-soft);
+    border-radius: 5px;
+    padding: 2px 7px;
+  }
+
+  .screen-label .name {
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  .screen-label .sub {
+    font-size: 12px;
+    color: var(--text-faint);
+  }
+
+  /* phone frame */
+  .frame {
+    background: var(--frame-bezel);
+    border-radius: 38px;
+    padding: 12px;
+    box-shadow: 0 20px 45px -18px rgba(10,12,18,0.45);
+  }
+  :root[data-theme="light"] .frame,
+  :root:not([data-theme="dark"]) .frame {
+    box-shadow: 0 20px 45px -18px rgba(20,24,36,0.28);
+  }
+
+  .screen {
+    background: var(--surface);
+    border-radius: 26px;
+    overflow: hidden;
+    position: relative;
+    height: 620px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .notch {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 84px;
+    height: 18px;
+    background: var(--frame-notch);
+    border-radius: 10px;
+    z-index: 5;
+  }
+
+  .statusbar {
+    height: 38px;
+    flex: 0 0 auto;
+  }
+
+  /* --- List screen --- */
+  .appbar {
+    padding: 6px 16px 12px;
+    flex: 0 0 auto;
+  }
+
+  .appbar h2 {
+    font-size: 20px;
+    margin: 0 0 2px;
+    letter-spacing: -0.01em;
+  }
+
+  .appbar .count {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 10px;
+    flex: 0 0 auto;
+  }
+
+  .pill-btn {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-dim);
+    background: var(--chip-bg);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 5px 11px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .card-list {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 2px 8px 8px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 8px;
+    border-radius: 12px;
+    position: relative;
+  }
+
+  .card-row.active-target {
+    background: var(--accent-a-soft);
+    outline: 1.5px dashed var(--accent-a);
+    outline-offset: -1.5px;
+  }
+
+  .swatch {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    flex: 0 0 auto;
+    background: linear-gradient(145deg, var(--accent-a), var(--accent-b));
+  }
+
+  .card-row .meta {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .card-row .name {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-row .set {
+    font-size: 12px;
+    color: var(--text-faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .qty-chip {
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    background: var(--chip-bg);
+    border-radius: 8px;
+    padding: 3px 8px;
+    color: var(--text-dim);
+  }
+
+  .divider-row {
+    height: 1px;
+    background: var(--border);
+    margin: 0 8px;
+  }
+
+  /* --- Detail screen --- */
+  .detail-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px 14px;
+    flex: 0 0 auto;
+  }
+
+  .nav-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  .nav-pos {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .swipe-hint {
+    text-align: center;
+    font-size: 10.5px;
+    color: var(--text-faint);
+    padding: 0 16px 8px;
+    flex: 0 0 auto;
+  }
+
+  .detail-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 0 18px 18px;
+  }
+
+  .hero-swatch {
+    width: 100%;
+    height: 130px;
+    border-radius: 16px;
+    background: linear-gradient(150deg, var(--accent-a), var(--accent-b));
+    margin-bottom: 16px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .hero-swatch .hero-title {
+    color: white;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 14px 16px;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.25);
+  }
+
+  .field-group {
+    margin-bottom: 18px;
+  }
+
+  .field-group-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 0 0 8px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .field:last-child { border-bottom: none; }
+
+  .field .k {
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+
+  .field .v {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .field.readonly .v {
+    color: var(--text-dim);
+  }
+
+  .field.editable {
+    position: relative;
+  }
+
+  .field.editable .v {
+    border-bottom: 1.5px solid var(--accent-a);
+    padding-bottom: 2px;
+    width: fit-content;
+  }
+
+  /* --- annotation tags --- */
+  .tag {
+    position: absolute;
+    right: -164px;
+    font-size: 10.5px;
+    line-height: 1.35;
+    color: var(--text-dim);
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
+    border-radius: 8px;
+    padding: 6px 9px;
+    width: 150px;
+    display: none;
+  }
+
+  .tag .mech {
+    display: block;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--accent-b);
+    margin-bottom: 2px;
+  }
+
+  @media (min-width: 1080px) {
+    .tag { display: block; }
+    .flow { gap: 30px; }
+    .screen-block { position: relative; }
+  }
+
+  .legend {
+    margin-top: 44px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .legend-item .mech {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-b);
+    white-space: nowrap;
+  }
+
+  .legend-item .desc {
+    font-size: 12.5px;
+    color: var(--text-dim);
+    max-width: 34ch;
+  }
+
+  .adr-note {
+    font-size: 11.5px;
+    color: var(--text-faint);
+    margin-top: 4px;
+  }
+</style>
+
+<div class="page">
+  <header class="intro">
+    <p class="eyebrow">holovault · ADR-04 layout reference</p>
+    <h1>List → detail → next/prev, at actual mobile width</h1>
+    <p>
+      Two screens at a real 320pt content width, wired to the mechanisms
+      ADR-04 chose: a reactive list, a merged base+override detail form,
+      and paged next/prev navigation. Annotations name the widget behind
+      each region — this is a layout reference, not working Flutter code.
+    </p>
+  </header>
+
+  <div class="flow">
+    <div class="screen-block">
+      <div class="screen-label">
+        <span class="num">1</span>
+        <span class="name">Collection list</span>
+        <span class="sub">browse</span>
+      </div>
+      <div class="frame">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="statusbar"></div>
+          <div class="appbar">
+            <h2>Collection</h2>
+            <div class="count">128 cards</div>
+          </div>
+          <div class="toolbar">
+            <span class="pill-btn">Sort ↓ Name</span>
+            <span class="pill-btn">Filter</span>
+          </div>
+          <div class="card-list" style="position:relative;">
+            <div class="card-row active-target">
+              <div class="swatch"></div>
+              <div class="meta">
+                <div class="name">Emberwing Draconis</div>
+                <div class="set">Scorched Reliquary · #014</div>
+              </div>
+              <div class="qty-chip">×3</div>
+              <div class="tag">
+                <span class="mech">ListView.builder</span>
+                one row per item, built lazily as the list scrolls
+              </div>
+            </div>
+            <div class="divider-row"></div>
+            <div class="card-row">
+              <div class="swatch"></div>
+              <div class="meta">
+                <div class="name">Aqua Serpent, Tidebound</div>
+                <div class="set">Coral Archive · #101</div>
+              </div>
+              <div class="qty-chip">×1</div>
+            </div>
+            <div class="divider-row"></div>
+            <div class="card-row">
+              <div class="swatch"></div>
+              <div class="meta">
+                <div class="name">Verdant Colossus</div>
+                <div class="set">Scorched Reliquary · #027</div>
+              </div>
+              <div class="qty-chip">×2</div>
+            </div>
+            <div class="divider-row"></div>
+            <div class="card-row">
+              <div class="swatch"></div>
+              <div class="meta">
+                <div class="name">Glasswing Sprite</div>
+                <div class="set">Coral Archive · #058</div>
+              </div>
+              <div class="qty-chip">×5</div>
+            </div>
+            <div class="divider-row"></div>
+            <div class="card-row">
+              <div class="swatch"></div>
+              <div class="meta">
+                <div class="name">Cindermaw, Elder</div>
+                <div class="set">Scorched Reliquary · #002</div>
+              </div>
+              <div class="qty-chip">×1</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-block">
+      <div class="screen-label">
+        <span class="num">2</span>
+        <span class="name">Card detail</span>
+        <span class="sub">tap a row to open</span>
+      </div>
+      <div class="frame">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="statusbar"></div>
+          <div class="detail-nav" style="position:relative;">
+            <div class="nav-btn">‹</div>
+            <div class="nav-pos">14 / 128</div>
+            <div class="nav-btn">›</div>
+            <div class="tag" style="right:-176px; top: 4px;">
+              <span class="mech">PageView + PageController</span>
+              swipe or tap the arrows — both drive the same controller
+            </div>
+          </div>
+          <div class="swipe-hint">← swipe also moves between cards →</div>
+          <div class="detail-scroll">
+            <div class="hero-swatch">
+              <div class="hero-title">Emberwing Draconis</div>
+            </div>
+
+            <div class="field-group">
+              <p class="field-group-label">Imported data</p>
+              <div class="field readonly">
+                <span class="k">Set</span>
+                <span class="v">Scorched Reliquary · #014</span>
+              </div>
+              <div class="field readonly">
+                <span class="k">Rarity</span>
+                <span class="v">Holo Rare</span>
+              </div>
+              <div class="field readonly">
+                <span class="k">Quantity</span>
+                <span class="v">3</span>
+              </div>
+            </div>
+
+            <div class="field-group" style="position:relative;">
+              <p class="field-group-label">Overrides — editable</p>
+              <div class="field editable">
+                <span class="k">Condition</span>
+                <span class="v">Near Mint</span>
+              </div>
+              <div class="field editable">
+                <span class="k">Storage slot</span>
+                <span class="v">Binder 2, page 6</span>
+              </div>
+              <div class="field editable">
+                <span class="k">Notes</span>
+                <span class="v">Bought at regionals, 2026</span>
+              </div>
+              <div class="tag" style="right:-176px; top: 24px;">
+                <span class="mech">flutter_form_builder</span>
+                field set built from ADR-03's merged view — count and
+                names vary per item, values only, never adds a field
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <span class="mech">ListView.builder</span>
+      <span class="desc">+ StreamBuilder over a drift query — the list redraws itself when the underlying data changes.</span>
+    </div>
+    <div class="legend-item">
+      <span class="mech">flutter_form_builder</span>
+      <span class="desc">renders the detail form's field set from whatever ADR-03's merged base+override row actually contains.</span>
+    </div>
+    <div class="legend-item">
+      <span class="mech">PageView + PageController</span>
+      <span class="desc">swipe and the ‹ › buttons both call the same controller — nothing to reconcile between the two input paths.</span>
+    </div>
+  </div>
+  <p class="adr-note">Card names and sets above are placeholder content for layout purposes, not a real TCG.</p>
+</div>
