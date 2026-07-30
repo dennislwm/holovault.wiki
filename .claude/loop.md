@@ -1,0 +1,418 @@
+# holovault autonomous loop
+
+## Bash discipline (read first, above everything else)
+
+ONE command per Bash call. No `cd`, `&&`, `||`, `;`, pipe, `$(...)`, or
+`2>/dev/null` -- any of them makes the call prompt however ordinary the
+programs are, and `2>/dev/null` additionally hides the error explaining the
+failure. Crossing into the sibling repo changes nothing: use
+`git -C /Users/dennislwm/fx-git-pull/16holovault` and absolute paths, never
+`cd`. NEVER edit with `sed -i` -- use the Edit tool; a blind in-place regex
+rewrites every match with no diff. Name the dependency-source path literally
+rather than deriving it with command substitution. Test command is
+`make -C /Users/dennislwm/fx-git-pull/16holovault test`, which invokes
+`flutter test` -- `make`'s own `-C <path>` flag is the non-`cd` way to run
+it against the sibling repo, the same reasoning as `git -C`. Test runner is
+`flutter test` (via the `flutter_test` package) -- unlike pipenv/pytest,
+there is no module-path flag to worry about.
+
+## Setup
+
+Idempotent working-branch bootstrap on `../16holovault` (the CODE repo).
+Automated edits stay off `main` until a human merges. Do NOT branch this
+wiki -- every write here is a reviewed artifact, and config must live on the
+default branch anyway.
+
+Bootstrap: if no `loop-work` branch exists on `../16holovault`, create one
+(`git -C /Users/dennislwm/fx-git-pull/16holovault checkout -b loop-work`).
+If it exists, check it out.
+
+**Drift check, every Setup.** `git -C /Users/dennislwm/fx-git-pull/16holovault
+merge-base --is-ancestor main loop-work` -- if this fails (non-zero exit),
+`main` has moved since `loop-work` branched (e.g. a commit landed directly on
+`main`, outside `land loop`'s merge flow). PRINT one line naming the drift
+and STOP the tick before dispatch; do not auto-merge -- resolving a
+divergence a human introduced out-of-band is a human call, and merging over
+it silently removes the only signal it happened.
+
+**Cron self-heal, checked every Setup, not just once.** `CronCreate`
+jobs are session-only -- they do not survive a session exit, so "arm it once
+at `create loop` time" cannot mean "arm it once, ever": every new session
+starts with zero cron jobs by construction, whatever a prior session
+armed. Call `CronList` here, every time Setup runs. If the Cadence section's
+cron job (recurring, cadence+60s) is not present, create it now, exactly
+as specified in the Cadence section below -- do not wait for a tick to
+notice it's missing, and do not skip this because a tick ran recently
+(recency of `last_tick` says nothing about whether THIS session's cron
+survived). A job that must be remembered into existence each session is not
+reliable on its own.
+
+## Discover source (answers "what should discover READ to find a decision
+candidate?")
+
+holovault has no operating code yet -- no users, no production friction to
+observe. Demand instead comes from a comparable, actively-evolving sibling
+project working the exact same problem domain (TCG CSV/JSON import and
+browsing): `../13pyholofoil.wiki`.
+
+**Ad-hoc inbox, checked first.** Before reading anything else, check
+`.claude/loop-inbox.md`. Missing or empty -- fall through to PRIMARY below,
+same as normal. This is a human drop box for an ephemeral idea, instruction,
+specific candidate, or research note meant to live for exactly one tick --
+not a queue, not a log; the file holds at most one pending note at a time.
+Always truncate the file to empty (never delete it) immediately after
+reading it, so a second tick can never consume it again -- this applies to
+both content shapes below.
+
+Non-empty content is one of two shapes, distinguished by a `RESEARCH:`
+prefix on its first line (same bare `word:` marker convention this wiki
+already uses for `loop: take` and `blocked:`):
+
+- **No `RESEARCH:` prefix -- a finished candidate.** Content IS this tick's
+  decision candidate, verbatim; skip the discovery subagent entirely,
+  proceed straight to step 2 (Propose).
+- **`RESEARCH:` prefix -- a brief, not a finished candidate.** The rest of
+  the file is a research brief. Dispatch the discovery subagent
+  (`holovault-lesson-discovery`) exactly as in step 1, EXCEPT substitute
+  this brief for step 1's own source-priority derivation -- the agent's
+  full rubric still applies unchanged (eligibility gate, evidence
+  provenance). A NOTHING verdict from the agent ends the tick the same as
+  any other discover NOTHING -- it is not silently retried or treated as a
+  fallback to the finished-candidate path.
+
+Everything past the inbox check -- primary source, reframe rule, eligibility
+gate, fallback source, health check -- is owned by the dedicated subagent,
+`agents/holovault-lesson-discovery.md`. See step 1 below for the dispatch.
+Kept here only once, not duplicated: this avoids the two copies drifting
+apart the way loop.md and an inline `Agent()` description would have.
+
+In one sentence: primary source is `../13pyholofoil.wiki/Decisions.md` +
+`decisions/*.md`, reframed (Python/SQLite mechanics stripped, underlying
+problem kept) into a holovault-shaped candidate; fallback is
+`../20playradar.wiki` for the dry season when pyholofoil itself yields
+nothing new. Full ownership of both lives in the subagent file, not here.
+
+## Each iteration -- 0. BEFORE dispatch
+
+Print any decision record still in the Proposed state: title, considered
+options, the trade-off. Printing is not a unit of work and never consumes
+the tick.
+
+## 0. Dispatch, exactly one, in order
+
+a. any Approved decision record -> implement it, lowest number first;
+   else any Rejected decision record carrying `loop: take` (and not also
+   marked `blocked:`) -> re-run GATE A on it, lowest number first (not
+   implement -- GATE A hasn't passed yet). Gets a FRESH "revise once"
+   budget, independent of whatever GATE A history the record already
+   carries -- the prior Rejected verdict is history, not a debt this
+   attempt inherits. If this fresh GATE A run also lands on Reject, the
+   tick MUST append `blocked: <reason>` immediately (mirroring rung (b)'s
+   existing `blocked:` convention below) so dispatch never re-selects it
+   again next tick;
+b. else any Open LOOP-SURFACED requirement (an ADR-derived REQ, a confirmed
+   defect recorded as a REQ, or any other REQ this loop itself produced)
+   -> fix it, LAZIEST first (fewest lines and files, not oldest), skipping
+   any marked `blocked:`. Loop-surfaced means its Notes carry a recorded
+   GATE A Pass verdict. A pre-loop backlog REQ -- one a human added directly
+   via `add req`, never gated -- is NEVER loop-surfaced, whatever evidence
+   it carries: provenance, not evidence quality, is what bars it, or any
+   backlog item becomes eligible simply by being annotated later. The
+   operator hands one over with an explicit `loop: take` marker in its
+   Notes -- that marker and nothing else. `loop: take` ALWAYS means "this
+   content is already fixed and ready to re-grade," never "please figure
+   out what's wrong" -- the human (or agent acting on the human's behalf)
+   must make the record correct BEFORE adding the marker, not after. This
+   applies identically to `loop: take` on a Rejected ADR (rung (a) above)
+   and on a REQ (this rung). The marker is never removed once dispatched,
+   REQ or ADR alike -- it stays as a permanent record that a human
+   explicitly authorized the work, the same way `GATE A: Pass` notes are
+   never deleted;
+c. else -> discover new work, UNLESS a decision record is already parked
+   awaiting the human gate. Never manufacture a second decision while the
+   first awaits a call. Parked record and nothing at (b)? Self-stop naming
+   the record. "Parked awaiting the human gate" means the record has never
+   been answered -- a Proposed record carrying a `Held: <reason>` line HAS
+   been answered (the human chose to keep it Proposed on purpose, e.g. right
+   decision, wrong timing) and does NOT block discover; only an
+   unanswered Proposed record does.
+
+## 1. Discover
+
+Check `.claude/loop-inbox.md` first (see Discover source above for the two
+content shapes). No `RESEARCH:` prefix -- that content is the candidate for
+this tick, skip straight to step 2 with it, skip the rest of this step.
+`RESEARCH:` prefix -- dispatch the discovery subagent below using the
+brief instead of its own source-priority derivation, still skipping that
+derivation immediately below. Otherwise (empty inbox):
+
+Run this wiki's `triage` command to get current REQ status. Any REQ triage
+flags as a Deferred trigger having fired: flip its status to Open in
+`Requirements.md` directly, same tick, no gate -- this is a fact correction
+(the certainty test in GATE A already covers why: a trigger that has
+already fired means the requirement is live now, not a future contingency),
+not new work dispatch, so it applies regardless of loop-surfaced vs.
+backlog provenance.
+
+Because this step is open-ended research and synthesis, dispatch it to the
+dedicated subagent:
+
+> Agent(subagent_type: `holovault-lesson-discovery`, model: sonnet, effort:
+> high) with a prompt carrying the current `triage` output verbatim.
+
+That agent's own rubric reads `../13pyholofoil.wiki`'s decision history,
+reframes a real pyholofoil ADR into a holovault-shaped problem, falls back
+to the radar when pyholofoil is dry, applies its eligibility gate, and
+returns either a CANDIDATE (with EVIDENCE/LOCAL/SOURCE/DEFECTS) or NOTHING.
+Discover's PRIMARY output is that CANDIDATE, carried verbatim into step 2.
+
+Any DEFECTS the agent returned are SECONDARY -- gated and recorded, but they
+do NOT consume the tick.
+
+For defects, FIRST check whether this wiki already defines read-only
+diagnostic commands (`check flutter`) that report proposed fixes without
+applying them. If it does, THAT is the defect gate -- reuse it, write no
+separate gate.
+
+Otherwise put EVERY defect through a DEFECT GATE of three objective checks:
+the cited file:line trace verifies against the code; nothing sanctions the
+behaviour or forbids the obvious fix; not already covered.
+
+Either way: CONFIRMED -> record it. DISCARD/unverified -> record it as
+Rejected WITH the reason; never delete. REFRAME -> correct the framing, then
+record.
+
+STATE THE EXIT. The tick ends at steps 2-4 or step 7 -- NEVER on a recorded
+defect.
+
+If the agent returns NOTHING: report why (from its NOTHING line) and end the
+tick here -- do not manufacture a candidate.
+
+The agent's own eligibility gate already checks `decisions/` for overlap
+with an existing ADR -- no need to repeat that check here.
+
+## 2. Propose
+
+A decision record, status Proposed, >= 2 considered options, evidence URLs
+the human can check. Carry the discovery agent's EVIDENCE block VERBATIM
+into the drivers -- url plus its shape, one per line.
+
+## 3. GATE A (automated, ponytail + pyholofoil-precedent evidence weighting)
+
+Dispatched to the verifier subagent (`agents/holovault-verifier.md`,
+`model: sonnet`, `effort: default`). Applies ponytail's rubric, weighing
+a candidate whose Decision Drivers cite a specific `13pyholofoil.wiki` ADR
+by URL as more strongly evidenced than one that does not -- per the
+Discover source section above.
+
+The full rubric -- ADR.md's Anti-Practices list, Definition of Done, and
+the mechanism-scope check for class-level title claims -- lives in
+`agents/holovault-verifier.md` itself, not duplicated here.
+
+Verdict vocabulary is exactly one of: **Reject / Revise / Pass**. Never use
+"CONFIRMED" or "PLAUSIBLE" for a verdict -- "CONFIRMED" collides with the
+unrelated sense of confirming a defect claim is true, and a machine-read
+tick could act on the wrong meaning.
+
+Before ringing any candidate Deferred (in step 2/Propose, before it ever
+reaches GATE A), apply a certainty test: is the stated trigger a genuine
+contingency that may never occur, or is it the system's normal, guaranteed
+operating mode? A "trigger" that has already fired, or that is the only
+path the system has for a routine action, means the requirement is live
+NOW -- status Open, not Deferred. GATE A re-checks this test on every
+Deferred candidate it grades, not just on request.
+
+Reject -> set status Rejected, append findings VERBATIM under a
+`## Gate A Findings` heading, keep it registered, STOP. Revise -> revise
+once. Pass -> proceed.
+
+On Reject, also PRINT the record's title and the Gate A findings before
+stopping -- matching GATE B's print-on-park behavior, so a Rejected outcome
+is visible at tick end, not only on a later read of `decisions/`.
+
+**Invariants line.** Before any other check, GATE A reads `Implementation.md`'s
+Invariants section (once it exists) and states one line, always, exactly
+like the `Permission prompts:` line already required of it: `Invariants:
+none broken` or `Invariants: supersedes ADR-NN -- <invariant name>`. Two
+states only, not three -- a proposed mechanism that breaks an invariant
+WITHOUT naming and arguing it is not a distinct state, it is an ordinary
+Reject with the reason in findings, same as any other unaddressed
+contradiction with existing prior art. The `supersedes` state exists only
+for the case current mechanisms cannot already express: the ADR explicitly
+names the invariant, argues why it should change, and proposes a real
+alternative -- this is not a defect, it proceeds through GATE A/GATE B
+normally, and on GATE B Accept, the ADR that originally established the
+invariant flips to `Superseded` (see GATE B below) and `Implementation.md`'s
+entry is updated to match. Before `Implementation.md` exists, this line
+reads `Invariants: none broken` unconditionally -- there is nothing yet to
+violate.
+
+## 4. GATE B (human)
+
+Accept / edit / defer / reject / hold / no answer. PRINT the record's title,
+its considered options and the trade-off, then park it and continue. Do NOT
+branch on whether a human is present.
+
+- Accept -> status Approved; proceed to implement. If GATE A's Invariants
+  line was `supersedes ADR-NN -- <name>`, ALSO flip ADR-NN's status to
+  `Superseded` and update `Implementation.md`'s invariant entry to match
+  the new mechanism, same tick, no separate gate -- the human's Accept on
+  this record IS the decision to supersede the old one, not a second
+  question.
+- Edit -> apply the changes; re-run GATE A; pass -> Approved.
+- Defer -> add a `Deferred.md` entry with an "Add when" trigger and erase
+  the ADR; the deferral entry is the record.
+- Reject -> status Rejected, ADR kept as the decision record.
+- Hold -> stays Proposed, but add a `Held: <reason>` line to the ADR. This
+  is for "right decision, wrong timing" -- agrees with the mechanism but
+  isn't ready for it to implement yet, and neither Accept (implements
+  immediately) nor Reject (declines the decision outright, no revisit path
+  per ADR.md's methodology) nor Defer (needs a real Deferred.md trigger,
+  not just "not yet") fits. A held record does NOT block dispatch rung (c)
+  -- see Dispatch above -- so it can sit indefinitely without halting
+  discovery of other work. Answer Accept later (removing the `Held:` line)
+  when ready to implement.
+- No answer -> stays Proposed, no `Held:` line; DOES block rung (c) until
+  answered.
+
+Whichever outcome above was chosen, state one of: `ScheduleWakeup:
+re-armed` (the record was answered after the loop had already self-stopped
+waiting on it -- an answer is new information the moment it lands, and
+dispatch rung (a)/(c) may now have real work, so re-arm immediately rather
+than leaving it to the fallback cron's staleness check) / `ScheduleWakeup:
+already armed, no action needed` / `ScheduleWakeup: N/A -- answered inside
+a scheduled tick`. Same forcing-function as GATE A/C's mandatory
+`Invariants:`/`Permission prompts:` lines -- a re-arm rule that only lives
+in prose is indistinguishable from a forgotten one.
+
+Commit Approved, Rejected, AND Held records.
+
+## 5. Implement
+
+On the `loop-work` branch in `../16holovault`.
+
+**If the Approved mechanism turns out not to actually work** (a real blocker
+discovered only once implementation starts), do NOT silently pivot to a
+different mechanism and re-run GATE A under the same `Approved` status.
+That status means GATE B already blessed THIS mechanism specifically; a
+substituted one hasn't been confirmed by anyone. Two correct paths, pick
+based on whether a human is actively directing the pivot in this
+conversation right now: (a) no human present or steering it -- follow
+GATE C's own Reject shape early: leave the ADR `Approved`, STOP, surface
+the blocker as a finding, let a human decide later; (b) a human IS actively
+directing the pivot (asked for it, chose the replacement mechanism) -- edit
+the ADR with the new mechanism, then run a FRESH, EXPLICIT GATE B round on
+the pivoted mechanism specifically (print title/options/trade-off again,
+get an explicit answer) before treating it as settled -- the original
+Accept doesn't carry over to a materially different mechanism just because
+GATE A re-passed on it.
+
+## 6. GATE C (automated)
+
+Dispatched to the verifier subagent (`model: sonnet`, `effort: default`):
+ponytail + `make -C /Users/dennislwm/fx-git-pull/16holovault test` +
+`check flutter` + idempotency: any diff that
+writes persistent state must include a test proving a second run on the
+same input doesn't corrupt or duplicate data. Missing this is a blocking
+finding, not informational. If this diff introduces a new operator-facing
+manual/usage step (a one-time setup action or a repeatable "how do I use
+this" instruction), confirm `README.md` documents it -- same severity as a
+missing idempotency test, not informational. Reject -> leave the ADR
+Approved, STOP, surface findings. Revise -> fix once. Pass -> flip the ADR
+to Accepted and update `Decisions.md`.
+
+**Invariants check.** One more mandatory stated line from the verifier,
+same shape as `Permission prompts:`, three outcomes: `Invariants: no
+change` / `Invariants: new invariant found -- <name>` / `Invariants:
+VIOLATION -- <name>, <how>`. No change and new-invariant-found are both
+non-blocking; VIOLATION is blocking, same severity as a missing
+idempotency test. Scoped to this diff only -- an untouched mechanism with
+no invariant entry isn't a finding unless this diff touches it. The
+verifier only REPORTS a new invariant, per its own "never implements or
+fixes" boundary -- on `new invariant found`, the TICK (not the verifier)
+writes it to `Implementation.md` immediately (creating the file's
+Invariants section the first time this fires, per this wiki's own
+wiki-artifact-placement rule), same tick, same turn, before GATE C's
+report is considered done. Also PRINT the new invariant's name and
+one-line description at tick end, same as GATE A's Reject and GATE B's
+park-and-continue already print their outcomes.
+
+## 7. Fix a defect
+
+Reached only from dispatch (b). Apply the DECISION TEST first: if a second
+plausible approach can be named, STOP -- it is a decision, not a defect.
+Then write a test that FAILS against current code, make the smallest change
+that turns it green, and run GATE C.
+
+EVERY exit from step 7 that does not close the item must mark it
+`blocked: <reason>`, and dispatch skips anything so marked.
+
+## State
+
+`.claude/loop-state.json`, GITIGNORED, progress events only. Anything that
+must survive belongs in a requirement, a decision record, or a commit
+message.
+
+## Cadence
+
+Wake every 1200 seconds (20 min) -- initial/testing value, revisit once the
+loop has run a few real ticks. `/loop wake` (or plain `wake`) in this
+conversation resumes the loop immediately, ahead of schedule. This is the
+one place the cadence value is stated; everything below refers back to it
+rather than restating the number.
+
+Primary wake mechanism is `ScheduleWakeup` (per the `/loop` skill's own
+instructions: self-pace via `ScheduleWakeup`, not cron). At the START of
+every tick, before dispatch: write the current timestamp to
+`.claude/loop-state.json`'s `last_tick` field -- writing at start, not end,
+matters: a tick's own work (subagent dispatch, GATE A/B/C) can run for
+minutes, and the fallback's freshness check below only needs to know the
+tick BEGAN, not that it finished. Arm the next `ScheduleWakeup` at
++cadence once the tick's work concludes.
+
+**Fallback cron, independent of `ScheduleWakeup`, RECURRING.** Neither
+mechanism survives a full session exit; this fallback only catches
+`ScheduleWakeup` silently failing to arm while the session stays alive.
+Arm it ONCE, `recurring: true`, at cadence + 60s -- never re-armed by tick
+logic, and never cancelled on a successful primary fire. `recurring: true`
+removes the one-shot design's re-arm gap by construction: create it once
+(at `create loop` time, or the first tick if none exists yet), never touch
+it again. This literal prompt, not the `<<loop.md-dynamic>>` sentinel:
+
+> Read `.claude/loop-state.json`'s `last_tick` field. If it is more recent
+> than TWO cadence periods ago (per loop.md's Cadence section), `ScheduleWakeup`
+> already fired and a tick already began -- this fallback is stale, do
+> nothing, stop (it will fire again next period on its own, nothing to
+> re-arm). Otherwise `ScheduleWakeup` was missed: run this wiki's
+> `.claude/loop.md` tasks now (the full dynamic-loop instructions), then
+> re-arm the next `ScheduleWakeup` (only -- this fallback re-arms itself).
+
+Threshold is TWO cadence periods, not one -- a fixed-grid recurring
+fallback isn't resynced to each tick's actual completion time, so a tick
+whose own work runs long enough to push the real next tick past one bare
+cadence period would otherwise trip a false "missed" positive against a
+primary that's still on schedule. Cost: worst-case detection latency for a
+genuinely dead session is now ~2x cadence instead of ~cadence+60s -- the
+correct price for zero false positives.
+
+No-op fallback firings are expected and harmless -- the comparison is
+relative to "now," not a fixed schedule slot, so a manual `/loop wake`
+mid-cycle needs no special-casing, and a fallback firing while a real tick
+happens to be mid-flight also correctly no-ops (`last_tick` was already
+stamped fresh at that tick's start).
+
+Primary stays `ScheduleWakeup` per the `/loop` skill's own instructions;
+do not replace it with cron. `CronCreate`'s recurring jobs auto-expire
+after 7 days -- re-arm once if that's ever hit.
+
+## Boundaries
+
+Work only on `loop-work` in `../16holovault`; NEVER push to any remote --
+this rule has NO permission-system backstop (see this wiki's
+`.claude/settings.json`; the deny entry for it was deliberately left
+narrow so `land loop`, a human-triggered command, could push `main`
+itself), so this prose is the only thing enforcing it during an autonomous
+tick. Merging and pushing are human actions via this wiki's `land loop`
+command, never something a tick does on its own initiative. Also escalate
+production writes, secret reads, and external network calls beyond reading
+`../13pyholofoil.wiki` and the `20playradar.wiki` fallback.

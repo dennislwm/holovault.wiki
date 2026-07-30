@@ -1,0 +1,56 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/dennislwm/fx-git-pull/13pyholofoil.wiki/**)",
+      "Read(//Users/dennislwm/fx-git-pull/20playradar.wiki/**)",
+      "Read(//Users/dennislwm/fx-git-pull/02claude-code/**)",
+      "Edit(**)",
+      "Edit(.claude/loop-state.json)",
+      "Edit(.claude/loop-inbox.md)",
+      "Edit(.claude/loop.md)",
+      "Edit(.claude/agents/**)",
+      "Edit(//Users/dennislwm/fx-git-pull/16holovault/**)",
+      "Bash(flutter *)",
+      "Bash(dart *)",
+      "Bash(make *)",
+      "Bash(mkdir -p /Users/dennislwm/fx-git-pull/16holovault/**)",
+      "Bash(mv /Users/dennislwm/fx-git-pull/16holovault/** /Users/dennislwm/fx-git-pull/16holovault/**)",
+      "Bash(rm /Users/dennislwm/fx-git-pull/16holovault/**)",
+      "Bash(git *)",
+      "Bash(git -C /Users/dennislwm/fx-git-pull/16holovault.wiki *)",
+      "Bash(git -C /Users/dennislwm/fx-git-pull/16holovault *)",
+      "Bash(git -C /Users/dennislwm/fx-git-pull/02claude-code *)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(grep *)",
+      "Bash(find *)",
+      "Bash(wc *)",
+      "Bash(gh api *)",
+      "Bash(gh search *)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:pub.dev)",
+      "WebFetch(domain:docs.flutter.dev)"
+    ],
+    "deny": [
+      "Bash(git push*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path // empty' | grep -qE '(^|/)(loop\\.md|agents/.*\\.md|CLAUDE\\.md)$' && echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"This edit touched a loop-governing .md file (loop.md/agents/*.md/CLAUDE.md) -- if ponytail review and the wire-back check are not yet done for this change, do them now.\"}}' 2>/dev/null; true"
+          },
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in *loop.md|*agents/*.md|*CLAUDE.md) exit 0;; *.md) echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"This edit touched a non-loop-governing .md file -- if not yet done: run ponytail, then tighten prose within existing sections only (cut fluff, no preamble) -- do not reorder, remove, or add sections.\"}}';; esac"
+          }
+        ]
+      }
+    ]
+  }
+}
