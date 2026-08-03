@@ -32,7 +32,8 @@
       "WebFetch(domain:github.com)",
       "WebFetch(domain:raw.githubusercontent.com)",
       "WebFetch(domain:pub.dev)",
-      "WebFetch(domain:docs.flutter.dev)"
+      "WebFetch(domain:docs.flutter.dev)",
+      "WebFetch(domain:drift.simonbinder.eu)"
     ],
     "deny": [
       "Bash(git push*)"

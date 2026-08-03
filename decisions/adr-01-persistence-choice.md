@@ -55,9 +55,15 @@ dependency -- SQLite ships bundled automatically.
 
 ### Consequences
 
-* Good, because `drift`'s generated schema/migration code gives holovault
-  a compile-time-checked analog to `13pyholofoil`'s own runtime
-  `_check_schema()` guard, for less hand-written validation code.
+* Corrected 2026-08-03 (discovery defect, verified via WebFetch against
+  [drift's migrations docs](https://drift.simonbinder.eu/docs/migrations/)):
+  drift does NOT auto-detect or auto-migrate a stale on-device schema --
+  every version transition still needs a hand-written
+  `MigrationStrategy.onUpgrade` callback, the same manual-effort class as
+  `13pyholofoil`'s own runtime `_check_schema()` guard (ADR-08), not a
+  lower-effort replacement for it. holovault's own "what happens when the
+  local schema goes stale across an app update" decision remains open,
+  not pre-solved by this ADR.
 * Good, because both `sqflite` and `drift` share the same underlying
   SQLite engine, so the choice between them is reversible later at
   moderate cost if `drift`'s code-generation step proves too heavy for
