@@ -6,14 +6,16 @@ deciders: dennislwm
 
 # User wants to add and edit override fields on a collection item without altering the app's compile-time schema, and see those overrides merged transparently with the original imported data
 
-**Held:** waiting on ADR-04's own GATE B decision first. ADR-04's UI
-implementation depends on this ADR's merged-view mechanism, and Option
-2's own Bad consequence (the raw-SQL view not being reachable through
-drift's reactive `.watch()` streams) is exactly the kind of cost ADR-04's
-actual implementation experience could reveal to be more or less painful
-than assessed here -- deciding ADR-03 first risks locking in Option 2
-before that signal exists. Right decision shape either way (Option 2 vs
-Option 3 are both real candidates), just not yet the right moment.
+**Held:** waiting on a minimal-viable import slice first (CSV/JSON file ->
+parsed rows -> `upsertItem()`; unbuilt -- today the only path into
+`CollectionItems` is a direct `upsertItem()` call from a test). Overrides
+have nothing real to attach to without imported data; import is the actual
+MVP gap, overrides are a layer on top. Right decision shape either way
+(Option 2 vs Option 3 both real candidates), just not yet the right
+moment. (Previous Held reason -- ADR-04's GATE B decision -- resolved
+without the awaited signal: ADR-04 shipped against ADR-01's base table
+only, never exercising Option 2's raw-SQL view; see this ADR's 2026-08-03
+GATE A Pass findings.)
 
 ## Context and Problem Statement
 
