@@ -54,14 +54,66 @@ key name, which no real export has, so every row's unique key collapses to
 
 ## Considered Options
 
-* Option 1: Native typed columns per field -- add a real `TextColumn`/
-  `RealColumn` to `CollectionItems` for `product_name`, `set_name`,
-  pricing, grading, and catalog-lookup IDs, mirroring pyholofoil's own
-  chosen "single flat table matching the source shape 1:1."
+* Option 1: Native typed columns per field -- add a real, fully-declared
+  column to `CollectionItems` for every field in the real export
+  (`../13pyholofoil/input/ShinyExport-20260802.csv`, read directly to
+  confirm both header and sample values):
+
+  | CSV column | drift type | Notes (from real sample rows) |
+  |---|---|---|
+  | `id` | `TextColumn` (unique) | already `importedId`, fixed by REQ-005 |
+  | `product_name` | `TextColumn` | already `name` |
+  | `set_name` | `TextColumn` | |
+  | `brand_name` | `TextColumn` | |
+  | `discriminator` | `TextColumn.nullable()` | empty in both sample rows |
+  | `rarity` | `TextColumn` | |
+  | `quantity` | `IntColumn` | sample values `2`, `20` |
+  | `value_total` | `RealColumn` | sample `10765.74` |
+  | `value_per_unit` | `RealColumn` | sample `5382.87` |
+  | `value_currency` | `TextColumn` | sample `SGD` |
+  | `paid_total` | `RealColumn` | |
+  | `paid_per_unit` | `RealColumn` | |
+  | `paid_currency` | `TextColumn` | |
+  | `grade_type` | `TextColumn` | |
+  | `grade_subtype` | `TextColumn` | |
+  | `group_name` | `TextColumn` | |
+  | `group_wishlist` | `BoolColumn` | sample value literal `false` |
+  | `tcgplayer_id` | `TextColumn.nullable()` | sample rows show a numeric ID string AND the literal text `null` -- the CSV encodes "no ID" as the four-character string `null`, not an empty cell; the parse step must convert that literal to a real `null`, not store it as text |
+  | `pricecharting_id` | `TextColumn.nullable()` | same `null`-literal handling as `tcgplayer_id` |
+  | `doubleholo_id` | `TextColumn.nullable()` | same `null`-literal handling |
+  | `date_added` | `DateTimeColumn` | sample `2026-01-18T22:45:41.075`, ISO 8601 |
+  | `tag` | `TextColumn.nullable()` | empty in both sample rows |
+
+  `last_updated`: NOT proposed as a column. In pyholofoil it is
+  transform-internal bookkeeping added by `transform.py`, not a source
+  export field (`app/transform.py:112`, comment) -- there is no evidence
+  holovault needs the same bookkeeping yet, so this ADR does not add it.
+  Add later, separately, if a real need surfaces.
+
+  Mechanism: every column above must exist AND be typed
+  in `CollectionItems` before any import that touches it can run --
+  drift's generated companion API is statically typed per column, so
+  `parseImportFile()` must coerce each raw CSV/JSON string to the
+  matching Dart type (`double` for `RealColumn`, `int` for `IntColumn`,
+  `bool` for `BoolColumn`, `DateTime` for `DateTimeColumn`, including the
+  literal-`"null"`-string-to-real-`null` conversion above) before calling
+  `upsertItem()`. Adding a column later is a real drift schema migration:
+  bump `schemaVersion`, add a `MigrationStrategy.onUpgrade` step calling
+  `Migrator.addColumn()` (verified via
+  [drift's migration docs](https://drift.simonbinder.eu/Migrations/)) --
+  not a one-line change, and not something the import call itself can
+  do on the fly. Column existence/type errors are compile-time, not
+  runtime -- an unmigrated field is a build failure, not a bad import.
+  Mirrors pyholofoil's "single flat table matching the source shape 1:1"
+  outcome, but NOT its mechanism: pyholofoil's own `_check_schema()` types
+  every column `TEXT` and derives the column SET dynamically from
+  `records[0].keys()` at import time (`transform.py:280-297`) -- it never
+  declares columns or types ahead of time the way Option 1 must.
 * Option 2: `drift`'s `JsonTypeConverter`/`JsonTypeConverter2` on one TEXT
   column -- store the remaining record as structured JSON without adding
-  a column per field, mirroring pyholofoil's own schemaless `products`
-  table ("whatever the first record's keys are, only `id` load-bearing").
+  a column per field. Mirrors pyholofoil's real mechanism (schemaless, no
+  per-column type declared ahead of time), not just its flat-table
+  outcome -- see the note under Option 1.
 
 ## Decision Outcome
 
