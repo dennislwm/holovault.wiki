@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Approved
 date: 2026-08-04
 deciders: dennislwm
 ---
@@ -140,8 +140,8 @@ key name, which no real export has, so every row's unique key collapses to
 
 ## Decision Outcome
 
-Not decided by this proposal -- left to GATE B. Recommendation: **Option
-1**. ADR-01(holovault)'s own driver is "efficiently browsable/searchable/
+**Chosen option: Option 1** (GATE B Accept, 2026-08-04). ADR-01(holovault)'s
+own driver is "efficiently browsable/searchable/
 sortable," which native typed columns satisfy directly via SQL (sort by
 `value_total`, filter by `rarity`, etc.) -- Option 2's blob loses that for
 anything inside it. Option 1 also directly mirrors pyholofoil's own
