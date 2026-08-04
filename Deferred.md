@@ -3,36 +3,33 @@
 Detailed specs for deferred work, with an "Add when" trigger naming the
 condition that makes it live again.
 
-## ADR-02 (deferred): re-import supersession semantics
+## ADR-07 (deferred): stale-schema recovery
 
-**Original question:** re-importing a full, fresh collection export should
-reflect cards that were sold/removed since the last import, not leave every
-previously-imported row accumulating forever alongside the new ones.
-`upsertItem` (`/Users/dennislwm/fx-git-pull/16holovault/lib/database/database.dart:32-49`)
-only inserts or updates by `importedId`; nothing removes a row absent from
-a newer import.
+**Original question:** running holovault against a local database file left
+over from before a schema-changing app update should fail clearly, not
+crash with an opaque SQLite error or silently lose data. `AppDatabase`
+(`/Users/dennislwm/fx-git-pull/16holovault/lib/database/database.dart:27`)
+declares `schemaVersion => 1` with no `MigrationStrategy`/`onUpgrade`
+defined -- a future version bump without a matching migration step would
+leave an existing on-device database untouched, and the next mismatched
+query would raise a raw SQLite error instead of a clear diagnosis.
 
-**Why deferred, not decided now:** three real options exist (full replace,
-diff-based delete, soft-delete flag), but pyholofoil -- the closest
-precedent for this exact problem domain -- has never actually solved it
-either (its `id`-keyed upsert, per Accepted ADR-06, never deletes a row
-absent from a newer import). Separately, pyholofoil has faced a
-structurally identical orphaning problem once already, for config-declared
-override columns rather than rows, and deliberately chose to accept the
-orphaning rather than delete data (Rejected ADR-23: "the operator wants
-override data to persist even after its column is removed from config,
-for provenance and audit"). Deciding holovault's row-level equivalent now,
-with no real precedent either way and no local per-row state of its own
-yet at stake, would be deciding blind.
+**Why deferred, not decided now:** `schemaVersion` has never left `1` --
+no schema-changing update has ever shipped, so there is no real second
+schema to compare against, only a hypothetical one. `CollectionItems`
+itself is still explicitly a proof-of-concept table (per its own comment,
+`database.dart:7-10`), not a schema anyone has committed to evolving yet.
+Per this wiki's own certainty test (GATE A already applies it to every
+Deferred candidate): a trigger that has never fired is a genuine
+contingency, not the system's normal operating mode. Three options were
+named (do nothing, auto-migrate, detect-and-fail -- recommended, mirroring
+pyholofoil's Accepted ADR-08), but choosing among them now risks designing
+for a shape holovault's actual first schema change won't match.
 
-**Add when EITHER:**
-- pyholofoil resolves this itself with an Accepted ADR (giving holovault a
-  real mechanism to mirror instead of deciding blind), **OR**
-- holovault accepts an ADR introducing a merged view of its own (analogous
-  to pyholofoil's `products_merged`) whose scope itself must address
-  orphaned columns or rows -- at which point the orphaning risk becomes
-  concrete and decidable within that ADR's own terms, rather than
-  speculative here.
+**Add when:** holovault ships its first schema-changing update -- a
+`schemaVersion` bump past `1`, or any change to `CollectionItems`' column
+set -- giving the detect-and-fail mechanism a real second schema to
+compare against, not a hypothetical one.
 
 ## Import record validation (was ADR-05, Rejected -- wrong artifact, not wrong content)
 
