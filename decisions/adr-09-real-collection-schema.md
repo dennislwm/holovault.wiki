@@ -92,12 +92,34 @@ key name, which no real export has, so every row's unique key collapses to
 
   Mechanism: every column above must exist AND be typed
   in `CollectionItems` before any import that touches it can run --
-  drift's generated companion API is statically typed per column, so
-  `parseImportFile()` must coerce each raw CSV/JSON string to the
-  matching Dart type (`double` for `RealColumn`, `int` for `IntColumn`,
-  `bool` for `BoolColumn`, `DateTime` for `DateTimeColumn`, including the
-  literal-`"null"`-string-to-real-`null` conversion above) before calling
-  `upsertItem()`. Adding a column later is a real drift schema migration:
+  drift's generated companion API is statically typed per column.
+
+  `parseImportFile()` (`collection_list_screen.dart:26-46`) already
+  stringifies every value for BOTH formats before Option 1 would ever see
+  it: the JSON branch maps every value through `value?.toString()`
+  (line 33), and the CSV branch is `String`-typed by construction (`csv`
+  package cells). So the coercion Option 1 needs is NOT "JSON type ->
+  column type" -- it is "already-stringified value -> column type," the
+  same problem for both formats. One shared coercion step, keyed by
+  target column type, applied after `parseImportFile()` and before
+  `upsertItem()`: `double.parse()` for `RealColumn` (`value_total`, etc.),
+  `int.parse()` for `IntColumn` (`quantity`), `bool.parse()` for
+  `BoolColumn` (`group_wishlist`; note `bool.parse('false')` needs the
+  `caseSensitive: false` default, already correct for the lowercase
+  sample), `DateTime.parse()` for `DateTimeColumn` (`date_added`, already
+  ISO 8601), and the literal-`"null"`-string-to-real-`null` check above
+  for the three nullable ID columns -- run before any of the type
+  parsers above, since `int.parse('null')` throws rather than returning
+  null.
+
+  One genuine asymmetry: JSON's real `null` DOES survive today without
+  extra handling -- `value?.toString()` short-circuits on a null value
+  and returns null, not the string `"null"` -- so the literal-string
+  check above is CSV-only; a JSON import's `null` never needs it. CSV has
+  no native null representation, which is why its export encodes "no ID"
+  as the four-character string `null` in the first place.
+
+  Adding a column later is a real drift schema migration:
   bump `schemaVersion`, add a `MigrationStrategy.onUpgrade` step calling
   `Migrator.addColumn()` (verified via
   [drift's migration docs](https://drift.simonbinder.eu/Migrations/)) --
