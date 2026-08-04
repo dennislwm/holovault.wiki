@@ -104,9 +104,10 @@ key name, which no real export has, so every row's unique key collapses to
   target column type, applied after `parseImportFile()` and before
   `upsertItem()`: `double.parse()` for `RealColumn` (`value_total`, etc.),
   `int.parse()` for `IntColumn` (`quantity`), `bool.parse()` for
-  `BoolColumn` (`group_wishlist`; note `bool.parse('false')` needs the
-  `caseSensitive: false` default, already correct for the lowercase
-  sample), `DateTime.parse()` for `DateTimeColumn` (`date_added`, already
+  `BoolColumn` (`group_wishlist`; `dart:core`'s default,
+  `caseSensitive: true`, already matches the lowercase `'false'` sample --
+  no override needed), `DateTime.parse()` for `DateTimeColumn`
+  (`date_added`, already
   ISO 8601), and the literal-`"null"`-string-to-real-`null` check above
   for the three nullable ID columns -- run before any of the type
   parsers above, since `int.parse('null')` throws rather than returning
