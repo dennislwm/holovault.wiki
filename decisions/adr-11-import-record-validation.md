@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Approved
 date: 2026-08-06
 deciders: dennislwm
 ---
@@ -69,7 +69,13 @@ throwing, not this separate coercion throw site.
 
 ## Decision Outcome
 
-Not decided by this proposal -- left to GATE B.
+**Option 1: `json_schema`.** GATE B Accepted, 2026-08-06 -- overriding this
+ADR's own ponytail-driven recommendation (Option 2, stdlib-only), an
+explicit operator call, same shape as pyholofoil's own ADR-15 override.
+Holovault has no existing config-over-code convention to match (unlike
+ADR-15's `sensitive_fields.json`/`datasette.yaml` precedent) -- this
+Accept knowingly introduces that pattern to holovault, not extends one
+already there.
 
 ### Consequences
 
