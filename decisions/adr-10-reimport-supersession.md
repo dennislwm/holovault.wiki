@@ -1,6 +1,6 @@
 ---
-status: Proposed
-date: 2026-08-04
+status: Accepted
+date: 2026-08-06
 deciders: dennislwm
 ---
 
@@ -70,11 +70,14 @@ That is no longer true.
 
 ## Decision Outcome
 
-Not decided by this proposal -- left to GATE B. Recommendation:
-**Option 1**. It is the direct mirror of pyholofoil's real, working
-precedent, and keeps this ADR scoped to one concern -- re-import
-supersession -- rather than bundling in REQ-007's atomicity fix (Option
-2) or an unbounded soft-delete filter obligation (Option 3).
+**Option 1: Targeted diff-delete.** GATE B accepted, 2026-08-06. It mirrors
+pyholofoil's working precedent directly, and keeps this ADR scoped to one
+concern -- re-import supersession -- rather than bundling in REQ-007's
+atomicity fix (Option 2) or an unbounded soft-delete filter obligation
+(Option 3). Option 2's stated secondary benefit -- also closing REQ-007's
+atomicity gap -- is moot: REQ-007 already wraps `_handleImport()` in
+`database.transaction()` (`collection_list_screen.dart:119-127`, GATE C:
+Pass), closing that gap independently before this decision.
 
 ### Consequences
 
