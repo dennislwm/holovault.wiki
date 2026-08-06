@@ -30,25 +30,3 @@ for a shape holovault's actual first schema change won't match.
 `schemaVersion` bump past `1`, or any change to `CollectionItems`' column
 set -- giving the detect-and-fail mechanism a real second schema to
 compare against, not a hypothetical one.
-
-## Import record validation (was ADR-05, Rejected -- wrong artifact, not wrong content)
-
-**Original question:** a malformed CSV/JSON import record (a renamed,
-dropped, or export-format-drifted field) should fail loudly during import,
-not silently produce a corrupt or partial `CollectionItems` row.
-`13pyholofoil.wiki/decisions/adr-15-transform-input-validation.md`
-(Accepted) hit this exact failure mode: `load_products()` derives its
-expected shape from `records[0]` only, then `r.get(c)` silently resolves a
-later record's missing key to `None`, corrupting a downstream keyed write
-with no error and no signal.
-
-**Why deferred, not decided now:** GATE A rejected ADR-05 for landing at
-the wrong artifact, not wrong content -- holovault has no CSV/JSON
-parsing/import code anywhere yet, so there is nothing for a validation
-mechanism to attach to or be decided against. Two real Dart-side options
-exist once import code is real: a `jsonschema`-equivalent (`json_schema`
-on pub.dev, mirroring pyholofoil's chosen `jsonschema`), or a stdlib-only
-presence check (mirroring pyholofoil's un-chosen fallback).
-
-**Add when:** holovault's own CSV/JSON import/parsing code is proposed or
-implemented.

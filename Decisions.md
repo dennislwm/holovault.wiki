@@ -9,3 +9,4 @@
 | [ADR-08](decisions/adr-08-import-parse-persist.md) | User wants the rows in a picked CSV/JSON file to actually reach their collection, not stop at a resolved file path | Accepted | 2026-08-04 |
 | [ADR-09](decisions/adr-09-real-collection-schema.md) | User wants an imported collection record's real fields (pricing, grading, set/product identity, catalog-lookup IDs) to actually persist, not be silently reduced to a three-column placeholder | Accepted | 2026-08-04 |
 | [ADR-10](decisions/adr-10-reimport-supersession.md) | User wants a re-import of an updated collection export to remove or flag items that no longer appear in the new file, instead of leaving every previously-imported row accumulating forever | Accepted | 2026-08-06 |
+| [ADR-11](decisions/adr-11-import-record-validation.md) | User wants a malformed CSV/JSON import record to fail loudly during import, not silently corrupt or crash on a partially imported collection item | Proposed | 2026-08-06 |
