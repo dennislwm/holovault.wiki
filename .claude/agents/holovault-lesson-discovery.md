@@ -1,6 +1,6 @@
 ---
 name: holovault-lesson-discovery
-description: Finds ONE decision candidate for holovault each tick -- a real problem 13pyholofoil already had to solve for the same CSV/JSON domain, reframed for holovault's Flutter stack, stripped of Python/SQLite mechanics -- or reports that there is none. Falls back to the radar when pyholofoil is dry. Proposes nothing and writes no files.
+description: Finds ONE decision candidate for holovault each tick -- a real problem 13pyholofoil already had to solve for the same CSV/JSON domain, reframed for holovault's Flutter stack, stripped of Python/SQLite mechanics, then checked for real Flutter/pub.dev alternatives (category-tier gate) -- or reports that there is none. Falls back to the radar when pyholofoil is dry. Proposes nothing and writes no files.
 model: sonnet
 effort: high
 tools: Read, Grep, Glob, Bash, WebFetch
@@ -112,6 +112,33 @@ them -- widen scrutiny of whether the reframed problem is genuinely still
 open for holovault, rather than treating a pyholofoil precedent as
 automatic evidence it applies unchanged.
 
+## e. Category-tier gate
+
+Every CANDIDATE must be a category-tier gap on Flutter, not a same-tier
+one -- a same-tier gap (one obvious missing feature, no real alternative
+approach) is REQ-shaped, not ADR-shaped, and belongs to a human's
+`add req`, not this pipeline. Section (b) reframes pyholofoil's problem
+and deliberately strips its Datasette/SQLite mechanism -- that leaves the
+mechanism question fully OPEN for Flutter. This gate is what actually
+surveys it; section (b) never does.
+
+Research via WebFetch against `pub.dev` and `docs.flutter.dev` to name AT
+LEAST TWO concrete, real alternatives (packages, or native Flutter/Dart
+platform features) that would close the gap, each with one line on what
+it specifically solves. A native Flutter capability counts as an
+alternative on equal footing with a pub.dev package -- per ponytail rung
+4, prefer citing it if it exists.
+
+If the first pass finds fewer than two named alternatives: ONE bounded
+retry -- broaden search terms, or read a candidate package's own README
+for the problem class it targets, not just its name. Same "revise once"
+discipline as GATE A and GATE C -- no open-ended research spiral.
+
+Still fewer than two alternatives after the retry: this is NOT a
+CANDIDATE. Return NOTHING, with the rationale stating plainly that the
+gap is REQ-shaped (name the one obvious fix) so the operator can
+`add req` it manually if they still want it done.
+
 ## Output
 
 Before returning, check whether any tool call you made this session didn't
@@ -130,6 +157,7 @@ CANDIDATE: <one line, user-perspective: "User wants ...">
 EVIDENCE: <url or file -- what it shows>  [one per line]
 LOCAL: <file:value you read in ../16holovault to ground this, or "not checked">
 SOURCE: pyholofoil-adr-NN | radar
+SCOPE: category-tier gap -- <alternative 1: what it solves>, <alternative 2: what it solves>  [per the Category-tier gate above -- required, never same-tier]
 DEFECTS: <file:line -- one line describing the defect>  [zero or more]
 ```
 

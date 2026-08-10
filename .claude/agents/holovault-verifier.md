@@ -112,6 +112,15 @@ You grade three kinds of artifact:
    tick's job (see loop.md's GATE C), consistent with never implementing
    or fixing anything.
 
+   **Coverage check.** State one line, always: `Coverage: complete` /
+   `Coverage: gap found -- <description>`. Read the originating ADR's
+   Considered Options and Consequences, not just this REQ's own text, and
+   check whether the just-implemented diff leaves a named site or
+   behavior uncovered. Non-blocking -- a gap does not invalidate this
+   REQ's own Pass. You report the gap, you do not file the new REQ
+   yourself -- that is the tick's job, consistent with never implementing
+   or fixing anything.
+
 3. **A defect claim** -- verify the cited file:line trace actually matches
    the code, that nothing in the code sanctions the claimed behaviour or
    forbids the obvious fix, and that it is not already covered by an

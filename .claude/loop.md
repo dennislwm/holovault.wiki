@@ -253,12 +253,16 @@ Accept / edit / defer / reject / hold / no answer. PRINT the record's title,
 its considered options and the trade-off, then park it and continue. Do NOT
 branch on whether a human is present.
 
-- Accept -> status Approved; proceed to implement. If GATE A's Invariants
-  line was `supersedes ADR-NN -- <name>`, ALSO flip ADR-NN's status to
-  `Superseded` and update `Implementation.md`'s invariant entry to match
-  the new mechanism, same tick, no separate gate -- the human's Accept on
-  this record IS the decision to supersede the old one, not a second
-  question.
+- Accept -> status Approved. Before Implement, file ONE REQ now if none
+  exists yet for this ADR (status Open, description mirroring the
+  accepted option, Notes citing this ADR by number) -- same tick, no
+  separate gate, since an ADR-derived REQ does not get its own GATE B
+  (only ADRs do). Implement (step 5) always operates on this REQ, never
+  the ADR text directly. If GATE A's Invariants line was `supersedes
+  ADR-NN -- <name>`, ALSO flip ADR-NN's status to `Superseded` and update
+  `Implementation.md`'s invariant entry to match the new mechanism, same
+  tick, no separate gate -- the human's Accept on this record IS the
+  decision to supersede the old one, not a second question.
 - Edit -> apply the changes; re-run GATE A; pass -> Approved.
 - Defer -> add a `Deferred.md` entry with an "Add when" trigger and erase
   the ADR; the deferral entry is the record.
@@ -275,21 +279,12 @@ branch on whether a human is present.
 - No answer -> stays Proposed, no `Held:` line; DOES block rung (c) until
   answered.
 
-Whichever outcome above was chosen, state one of: `ScheduleWakeup:
-re-armed` (the record was answered after the loop had already self-stopped
-waiting on it -- an answer is new information the moment it lands, and
-dispatch rung (a)/(c) may now have real work, so re-arm immediately rather
-than leaving it to the fallback cron's staleness check) / `ScheduleWakeup:
-already armed, no action needed` / `ScheduleWakeup: N/A -- answered inside
-a scheduled tick`. Same forcing-function as GATE A/C's mandatory
-`Invariants:`/`Permission prompts:` lines -- a re-arm rule that only lives
-in prose is indistinguishable from a forgotten one.
-
 Commit Approved, Rejected, AND Held records.
 
 ## 5. Implement
 
-On the `loop-work` branch in `../16holovault`.
+On the `loop-work` branch in `../16holovault`. Implement the REQ that
+GATE B's Accept branch filed for this ADR.
 
 **If the Approved mechanism turns out not to actually work** (a real blocker
 discovered only once implementation starts), do NOT silently pivot to a
@@ -337,6 +332,18 @@ report is considered done. Also PRINT the new invariant's name and
 one-line description at tick end, same as GATE A's Reject and GATE B's
 park-and-continue already print their outcomes.
 
+**Coverage check.** One more mandatory stated line: `Coverage: complete`
+/ `Coverage: gap found -- <description>`. Reads the originating ADR's
+Considered Options and Consequences, not just this REQ's own text, and
+checks whether the just-implemented diff leaves a named site or behavior
+uncovered. Non-blocking -- a coverage gap does not invalidate the current
+REQ's own Pass; on `gap found`, the TICK (not the verifier) files the new
+REQ immediately (status Open, Notes citing both the ADR and this REQ),
+same tick, no extra gate, since GATE C's own trace already verified the
+gap the same way a defect claim would be verified. Also PRINT the new
+REQ's number and one-line description at tick end, same as the
+Invariants check's own new-invariant print.
+
 ## 7. Fix a defect
 
 Reached only from dispatch (b). Apply the DECISION TEST first: if a second
@@ -355,55 +362,36 @@ message.
 
 ## Cadence
 
-Wake every 1200 seconds (20 min) -- initial/testing value, revisit once the
-loop has run a few real ticks. `/loop wake` (or plain `wake`) in this
+Wake every 1200 seconds (20 min). `/loop wake` (or plain `wake`) in this
 conversation resumes the loop immediately, ahead of schedule. This is the
 one place the cadence value is stated; everything below refers back to it
 rather than restating the number.
 
-Primary wake mechanism is `ScheduleWakeup` (per the `/loop` skill's own
-instructions: self-pace via `ScheduleWakeup`, not cron). At the START of
-every tick, before dispatch: write the current timestamp to
-`.claude/loop-state.json`'s `last_tick` field -- writing at start, not end,
-matters: a tick's own work (subagent dispatch, GATE A/B/C) can run for
-minutes, and the fallback's freshness check below only needs to know the
-tick BEGAN, not that it finished. Arm the next `ScheduleWakeup` at
-+cadence once the tick's work concludes.
-
-**Fallback cron, independent of `ScheduleWakeup`, RECURRING.** Neither
-mechanism survives a full session exit; this fallback only catches
-`ScheduleWakeup` silently failing to arm while the session stays alive.
-Arm it ONCE, `recurring: true`, at cadence + 60s -- never re-armed by tick
-logic, and never cancelled on a successful primary fire. `recurring: true`
-removes the one-shot design's re-arm gap by construction: create it once
-(at `create loop` time, or the first tick if none exists yet), never touch
-it again. This literal prompt, not the `<<loop.md-dynamic>>` sentinel:
+Sole wake mechanism is a recurring `CronCreate` job, armed once
+(`recurring: true`, cadence seconds) at `create loop` time or the first
+tick if none exists yet -- never re-armed or cancelled by tick logic. This
+literal prompt:
 
 > Read `.claude/loop-state.json`'s `last_tick` field. If it is more recent
-> than TWO cadence periods ago (per loop.md's Cadence section), `ScheduleWakeup`
-> already fired and a tick already began -- this fallback is stale, do
-> nothing, stop (it will fire again next period on its own, nothing to
-> re-arm). Otherwise `ScheduleWakeup` was missed: run this wiki's
-> `.claude/loop.md` tasks now (the full dynamic-loop instructions), then
-> re-arm the next `ScheduleWakeup` (only -- this fallback re-arms itself).
+> than cadence seconds ago, a tick already began this period -- no-op,
+> stop (the next firing picks up any real work). Otherwise, run this
+> wiki's `.claude/loop.md` tasks now.
 
-Threshold is TWO cadence periods, not one -- a fixed-grid recurring
-fallback isn't resynced to each tick's actual completion time, so a tick
-whose own work runs long enough to push the real next tick past one bare
-cadence period would otherwise trip a false "missed" positive against a
-primary that's still on schedule. Cost: worst-case detection latency for a
-genuinely dead session is now ~2x cadence instead of ~cadence+60s -- the
-correct price for zero false positives.
+At the START of every tick, before dispatch: write the current timestamp
+to `.claude/loop-state.json`'s `last_tick` field -- this is what the next
+firing compares against.
 
-No-op fallback firings are expected and harmless -- the comparison is
-relative to "now," not a fixed schedule slot, so a manual `/loop wake`
-mid-cycle needs no special-casing, and a fallback firing while a real tick
-happens to be mid-flight also correctly no-ops (`last_tick` was already
-stamped fresh at that tick's start).
+No primary/fallback split, no re-arming -- one recurring job is the whole
+mechanism. `CronCreate`'s recurring jobs auto-expire after 7 days -- re-arm
+once if that's ever hit.
 
-Primary stays `ScheduleWakeup` per the `/loop` skill's own instructions;
-do not replace it with cron. `CronCreate`'s recurring jobs auto-expire
-after 7 days -- re-arm once if that's ever hit.
+**`/loop` dynamic-pacing collision.** If this tick is running under the
+generic `/loop` skill's dynamic-pacing wrapper (a `ScheduleWakeup`-based
+invocation, not a cron firing), Setup's cron self-heal still applies --
+confirm or create the job above. Once it's confirmed armed, do NOT also
+call `ScheduleWakeup` at tick end: that arms a second wake mechanism this
+section already rules out. Let the wrapper's own dynamic loop end
+silently; the cron job above is what wakes the next tick.
 
 ## Boundaries
 

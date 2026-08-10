@@ -29,6 +29,8 @@
       "Bash(wc *)",
       "Bash(gh api *)",
       "Bash(gh search *)",
+      "Bash(md5 -q *)",
+      "Bash(xcrun simctl list *)",
       "WebFetch(domain:github.com)",
       "WebFetch(domain:raw.githubusercontent.com)",
       "WebFetch(domain:pub.dev)",
