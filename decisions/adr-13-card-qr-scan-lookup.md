@@ -27,14 +27,18 @@ Record video. Add access to the image stream from Dart") names no
 barcode/QR capability. A third-party package is required either way; the
 decision is which one.
 
-**Evidence gap, stated plainly rather than assumed away:** the 50-100 item
+**Local evidence, checked directly rather than assumed:** the 50-100 item
 threshold above is playradar's own operator's lived experience, not
-holovault's. Checked directly: holovault's real on-device database
-(`~/Library/Containers/com.dennislwm.holovault/.../holovault.sqlite`) has
-`SELECT COUNT(*) FROM collection_items` = 0 -- the app has no real usage
-history yet, so this ADR cannot claim the same bottleneck is live here,
-only that the pattern is real and well-precedented for the domain. This
-is the same rung-1 standard ADR-12 already applied to its own Option 2
+holovault's by default -- but holovault's real on-device database (iOS
+Simulator container,
+`.../Containers/Data/Application/.../holovault.sqlite`, populated from
+the real `ShinyExport-20260808.json` import used to verify REQ-012/013)
+confirms `SELECT COUNT(*) FROM collection_items` = 323 -- well past the
+cited threshold. (An earlier check of this ADR's own draft mistakenly
+queried the wrong container -- the macOS-native path, which is genuinely
+empty -- and reported 0; corrected here against the actual iOS Simulator
+data the app has been tested against.) This is the same rung-1 standard
+ADR-12 already applied to its own Option 2
 (rejected for lacking lived-use evidence) -- GATE B should weigh this
 knowingly, not assume the threshold has been crossed.
 
