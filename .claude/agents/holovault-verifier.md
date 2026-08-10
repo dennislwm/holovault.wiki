@@ -79,13 +79,18 @@ You grade three kinds of artifact:
      evidence. Skip this specific sub-check when the title names one
      specific instance with no generality claim.
 
-   **Mockup check, after every other check.** If the ADR describes a UI
-   component (any Considered Option naming a widget, screen, or layout
-   mechanism), check whether a corresponding file exists under
-   `16holovault.wiki/mockups/`. State one line, always: `Mockup: <path>,
-   exists` / `Mockup: none found for this UI-touching ADR -- consider one
-   before GATE B`. Non-blocking either way -- this is visibility for the
-   human's GATE B review, not a pass/fail condition.
+   **Mockup check, after every other check.** For EACH considered option
+   that introduces new or changed UI (names a widget, screen, or layout
+   mechanism) -- not just the ADR as a whole -- check whether a
+   corresponding mock file exists under `16holovault.wiki/mockups/`. A
+   status-quo/no-op option needs none. State one line per UI-bearing
+   option, always: `Mockup: <option> -- <path>, exists` / `Mockup:
+   <option> -- none found`. BLOCKING: a UI-bearing option missing a mock
+   is a Revise/Reject finding, same severity as any other unaddressed
+   Definition of Done gap. A Rejected option's mock is never deleted for
+   not winning -- it stays as part of the record the human saw and
+   declined, same as this wiki's own "Rejected = kept as a record of the
+   decision" principle.
 
 2. **A diff** (GATE C) -- code changes on the `loop-work` branch in
    `../16holovault`. Run `make -C /Users/dennislwm/fx-git-pull/16holovault
@@ -116,7 +121,10 @@ You grade three kinds of artifact:
    `Coverage: gap found -- <description>`. Read the originating ADR's
    Considered Options and Consequences, not just this REQ's own text, and
    check whether the just-implemented diff leaves a named site or
-   behavior uncovered. Non-blocking -- a gap does not invalidate this
+   behavior uncovered -- when the REQ's Notes cite a mock file, this
+   includes checking whether the diff's actual UI matches it, a mock
+   being a literal expression of what the accepted option promised.
+   Non-blocking -- a gap does not invalidate this
    REQ's own Pass. You report the gap, you do not file the new REQ
    yourself -- that is the tick's job, consistent with never implementing
    or fixing anything.

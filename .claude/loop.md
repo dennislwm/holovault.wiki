@@ -197,6 +197,29 @@ A decision record, status Proposed, >= 2 considered options, evidence URLs
 the human can check. Carry the discovery agent's EVIDENCE block VERBATIM
 into the drivers -- url plus its shape, one per line.
 
+**Mocks for UI-bearing options.** Before this record reaches GATE A, every
+considered option that introduces new or changed UI (names a widget,
+screen, or layout) needs a saved mock file in this project's mock
+directory -- a status-quo/no-op option needs none. If one is missing,
+dispatch a mock-building subagent: give it the option's own text plus any
+existing files in the mock directory as style/convention reference, and
+have it produce one self-contained mock file in the same convention. Bar
+to hit: a layout reference showing the actual structure the option
+proposes, not a polished design deliverable.
+
+When citing the mock in the record's References, link both the raw
+repo-relative path and a rendered-preview URL. A GitHub-wiki-hosted raw
+file serves as `text/plain` with `nosniff` -- deliberate on GitHub's part
+to stop raw content executing as a page, so a browser shows source text,
+not the rendered mock. Wrap the raw URL with
+`https://htmlpreview.github.io/?<raw-url>` so the
+link actually renders. Keep the raw link too, not instead of it: it is the
+authoritative citation (the actual committed git blob, same principle as
+every other evidence citation in this record), while the rendered link is
+only a convenience for a human reviewing at GATE B -- `htmlpreview.github.io`
+is a third-party service this project doesn't control, so it is never the
+only pointer to what is actually in the repo.
+
 ## 3. GATE A (automated, ponytail + pyholofoil-precedent evidence weighting)
 
 Dispatched to the verifier subagent (`agents/holovault-verifier.md`,
@@ -255,7 +278,8 @@ branch on whether a human is present.
 
 - Accept -> status Approved. Before Implement, file ONE REQ now if none
   exists yet for this ADR (status Open, description mirroring the
-  accepted option, Notes citing this ADR by number) -- same tick, no
+  accepted option, Notes citing this ADR by number and the accepted
+  option's mock file path, if one exists) -- same tick, no
   separate gate, since an ADR-derived REQ does not get its own GATE B
   (only ADRs do). Implement (step 5) always operates on this REQ, never
   the ADR text directly. If GATE A's Invariants line was `supersedes

@@ -129,6 +129,7 @@ Depends on [ADR-03](adr-03-override-schema-extension.md) for the merged
 data layer this UI reads from and edits against.
 
 Layout mockup: [`mockups/adr-04-list-detail.html`](../mockups/adr-04-list-detail.html)
+([rendered preview](https://htmlpreview.github.io/?https://raw.githubusercontent.com/wiki/dennislwm/holovault/mockups/adr-04-list-detail.html))
 -- the list and detail screens at real mobile width, annotated with the
 mechanism (A1/B1/C1) behind each region. A visual reference reviewed
 during GATE B, not verifiable technical evidence like the citations
