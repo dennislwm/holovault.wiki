@@ -6,20 +6,9 @@ deciders: dennislwm
 
 # User wants to add and edit override fields on a collection item without altering the app's compile-time schema, and see those overrides merged transparently with the original imported data
 
-**Held:** waiting on a minimal-viable import slice first (CSV/JSON file ->
-parsed rows -> `upsertItem()`; unbuilt -- today the only path into
-`CollectionItems` is a direct `upsertItem()` call from a test). Overrides
-have nothing real to attach to without imported data; import is the actual
-MVP gap, overrides are a layer on top. Right decision shape either way
-(Option 2 vs Option 3 both real candidates), just not yet the right
-moment. (Previous Held reason -- ADR-04's GATE B decision -- resolved
-without the awaited signal: ADR-04 shipped against ADR-01's base table
-only, never exercising Option 2's raw-SQL view; see this ADR's 2026-08-03
-GATE A Pass findings.)
-
 ## Context and Problem Statement
 
-`CollectionItems` (`/Users/dennislwm/fx-git-pull/16holovault/lib/database/database.dart:11-16`)
+`CollectionItems` (`/Users/dennislwm/fx-git-pull/16holovault/lib/database/database.dart:10-35`)
 is the only table today -- no overrides table, no merged read layer, no
 UI. holovault is meant to follow the same three-part pattern
 `13pyholofoil` already uses (base table / overrides table / merged view),
@@ -162,6 +151,6 @@ config) and `13pyholofoil/app/transform.py:60-79`
 `x-overrides-extra-columns` key, checked into the repo ahead of any
 pipeline run).
 
-Local: `/Users/dennislwm/fx-git-pull/16holovault/lib/database/database.dart:11-16`
-(only `CollectionItems` exists today -- fresh fork, not an extension of
+Local: `/Users/dennislwm/fx-git-pull/16holovault/lib/database/database.dart:10-35`
+(only `CollectionItems` exists today -- no overrides table or merged view yet, not an extension of
 existing work).
