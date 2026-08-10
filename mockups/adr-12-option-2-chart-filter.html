@@ -1,0 +1,333 @@
+<title>ADR-12 Option 2: fl_chart + filter + save</title>
+<style>
+  :root {
+    --ink: #14171f;
+    --paper: #f6f4ef;
+    --paper-raised: #ffffff;
+    --line: #dcd8cc;
+    --text: #1c1f26;
+    --text-mute: #6b6a62;
+    --accent: #3e6b5c;
+    --accent-soft: #dbe6e1;
+    --chrome: #14171f;
+    --chip-bg: #eee9db;
+    --chip-text: #4a4636;
+    --shadow: 0 24px 48px -24px rgba(20, 23, 31, 0.35);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #14171f;
+      --paper-raised: #1b1f29;
+      --line: #2c303b;
+      --text: #ece9e0;
+      --text-mute: #93938c;
+      --accent: #6fa590;
+      --accent-soft: #24352f;
+      --chrome: #0b0d12;
+      --chip-bg: #262a34;
+      --chip-text: #cfcabc;
+      --shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #14171f;
+    --paper-raised: #1b1f29;
+    --line: #2c303b;
+    --text: #ece9e0;
+    --text-mute: #93938c;
+    --accent: #6fa590;
+    --accent-soft: #24352f;
+    --chrome: #0b0d12;
+    --chip-bg: #262a34;
+    --chip-text: #cfcabc;
+    --shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--text);
+    font-family: -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    padding: 56px 24px 80px;
+  }
+
+  .page { max-width: 460px; margin: 0 auto; }
+
+  .eyebrow {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 10px;
+  }
+
+  h1 {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-size: clamp(1.7rem, 3.4vw, 2.2rem);
+    line-height: 1.15;
+    margin: 0 0 20px;
+    text-wrap: balance;
+  }
+
+  .phone {
+    width: 300px;
+    height: 620px;
+    background: var(--chrome);
+    border-radius: 46px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    position: relative;
+    margin: 0 auto;
+  }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    background: var(--paper-raised);
+    border-radius: 34px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 26px;
+    background: #05060a;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    z-index: 5;
+  }
+
+  .statusbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 22px 2px;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .navbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .back { color: var(--accent); font-size: 1rem; font-weight: 600; }
+  .navtitle { font-weight: 700; font-size: 0.98rem; }
+
+  .screen-body {
+    flex: 1;
+    overflow: hidden;
+    padding: 16px 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .chip {
+    background: var(--chip-bg);
+    color: var(--chip-text);
+    font-size: 0.68rem;
+    padding: 5px 10px;
+    border-radius: 100px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+  }
+
+  .chip .x { opacity: 0.55; }
+
+  .save-pill {
+    align-self: flex-start;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 100px;
+    padding: 4px 10px;
+    margin-top: -6px;
+  }
+
+  .chart-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 12px 8px;
+  }
+
+  .chart-figures {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+
+  .chart-figures .now {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  .chart-figures .delta {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .chart-figures .caption { font-size: 0.65rem; color: var(--text-mute); }
+
+  .axis-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.6rem;
+    color: var(--text-mute);
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .list-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-mute);
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .item-row .name { font-size: 0.82rem; font-weight: 600; }
+  .item-row .meta { font-size: 0.66rem; color: var(--text-mute); }
+  .item-row .price {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .item-row.dim { opacity: 0.35; }
+
+  .callouts {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .callouts li {
+    display: flex;
+    gap: 9px;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--text);
+  }
+
+  .callouts li::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: 8px;
+  }
+
+  .callouts .muted::before { background: var(--text-mute); }
+  .callouts .muted { color: var(--text-mute); }
+</style>
+
+<div class="page">
+  <p class="eyebrow">ADR-12 &middot; Option 2</p>
+  <h1>fl_chart + filter + save</h1>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>&#9679;&#9679;&#9679; 5G &#128274;</span></div>
+      <div class="navbar">
+        <span class="back">&#8249;</span>
+        <span class="navtitle">Collection Value</span>
+      </div>
+      <div class="screen-body">
+        <div class="chip-row">
+          <span class="chip">Set: Base <span class="x">&times;</span></span>
+          <span class="chip">Rarity: Holo <span class="x">&times;</span></span>
+          <span class="chip">+ Add filter</span>
+        </div>
+        <span class="save-pill">Save this filter</span>
+
+        <div class="chart-card">
+          <div class="chart-figures">
+            <div>
+              <div class="now">$690</div>
+              <div class="caption">filtered: Base, Holo</div>
+            </div>
+            <div class="delta">+41.2%</div>
+          </div>
+          <svg viewBox="0 0 240 90" width="100%" height="90" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="fill2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3e6b5c" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#3e6b5c" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <polyline points="0,70 40,68 80,64 120,54 160,50 200,34 240,24" fill="none" stroke="#3e6b5c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <polygon points="0,70 40,68 80,64 120,54 160,50 200,34 240,24 240,90 0,90" fill="url(#fill2)"/>
+            <circle cx="240" cy="24" r="3.5" fill="#3e6b5c"/>
+          </svg>
+          <div class="axis-labels"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span></div>
+        </div>
+
+        <div class="list-label">Matching items &middot; 6</div>
+        <div class="item-row">
+          <div><div class="name">Charizard VMAX</div><div class="meta">Base Set &middot; Holo</div></div>
+          <div class="price">$210.00</div>
+        </div>
+        <div class="item-row">
+          <div><div class="name">Blastoise</div><div class="meta">Base Set &middot; Holo</div></div>
+          <div class="price">$140.00</div>
+        </div>
+        <div class="item-row dim">
+          <div><div class="name">Venusaur</div><div class="meta">Base Set &middot; Holo</div></div>
+          <div class="price">$95.00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="callouts">
+    <li>Same chart, plus a filter row and a save-filter control above it.</li>
+    <li>Filter UI, filter state, and `shared_preferences` persistence are all new — none of it exists in `collection_list_screen.dart` today.</li>
+    <li class="muted">Nothing has asked for this yet — it's built ahead of evidence.</li>
+  </ul>
+</div>

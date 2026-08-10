@@ -99,3 +99,9 @@ Not decided by this proposal -- left to GATE B.
 `13pyholofoil.wiki/decisions/adr-07-explore-stage-productivity-plugins.md`;
 `lib/database/database.dart`; `lib/screens/collection_list_screen.dart`;
 [fl_chart on pub.dev](https://pub.dev/packages/fl_chart).
+
+Option 1 mockup: [`mockups/adr-12-option-1-chart-only.html`](../mockups/adr-12-option-1-chart-only.html)
+([rendered preview](https://htmlpreview.github.io/?https://raw.githubusercontent.com/wiki/dennislwm/holovault/mockups/adr-12-option-1-chart-only.html)).
+
+Option 2 mockup: [`mockups/adr-12-option-2-chart-filter.html`](../mockups/adr-12-option-2-chart-filter.html)
+([rendered preview](https://htmlpreview.github.io/?https://raw.githubusercontent.com/wiki/dennislwm/holovault/mockups/adr-12-option-2-chart-filter.html)).
