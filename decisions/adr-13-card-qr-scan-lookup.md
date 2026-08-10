@@ -20,11 +20,23 @@ looked up directly against `importedId` (the label-generation side --
 producing and printing the label -- is out of scope here, a separate
 future ADR if evidenced).
 
-Flutter's own `camera` package has no built-in barcode/QR detection
-(verified via WebFetch against
-[the cookbook's camera plugin page](https://docs.flutter.dev/cookbook/plugins/picture-using-camera):
-"No built-in support ... you must use third-party packages") -- a
-third-party package is required either way; the decision is which one.
+Flutter's own `camera` package has no built-in barcode/QR detection --
+verified directly against [its pub.dev page](https://pub.dev/packages/camera),
+whose stated feature list ("Display live camera preview... Snapshots...
+Record video. Add access to the image stream from Dart") names no
+barcode/QR capability. A third-party package is required either way; the
+decision is which one.
+
+**Evidence gap, stated plainly rather than assumed away:** the 50-100 item
+threshold above is playradar's own operator's lived experience, not
+holovault's. Checked directly: holovault's real on-device database
+(`~/Library/Containers/com.dennislwm.holovault/.../holovault.sqlite`) has
+`SELECT COUNT(*) FROM collection_items` = 0 -- the app has no real usage
+history yet, so this ADR cannot claim the same bottleneck is live here,
+only that the pattern is real and well-precedented for the domain. This
+is the same rung-1 standard ADR-12 already applied to its own Option 2
+(rejected for lacking lived-use evidence) -- GATE B should weigh this
+knowingly, not assume the threshold has been crossed.
 
 ## Decision Drivers
 
@@ -42,7 +54,7 @@ third-party package is required either way; the decision is which one.
   schema; holovault's own `importedId` already fills this role.
 * EVIDENCE ([mobile_scanner on pub.dev](https://pub.dev/packages/mobile_scanner)):
   verified live -- v7.4.0, published 21 days before this ADR, verified
-  publisher, 1.2M weekly downloads, uses AVFoundation/Apple Vision on iOS.
+  publisher, 1.2M downloads, uses AVFoundation/Apple Vision on iOS.
   Bundles camera preview and on-device decode into one widget.
 * EVIDENCE ([google_mlkit_barcode_scanning on pub.dev](https://pub.dev/packages/google_mlkit_barcode_scanning)):
   verified live -- v0.15.0, published 33 days before this ADR, verified
@@ -98,7 +110,7 @@ Not decided by this proposal -- left to GATE B.
 `lib/database/database.dart`; `pubspec.yaml`;
 [mobile_scanner on pub.dev](https://pub.dev/packages/mobile_scanner);
 [google_mlkit_barcode_scanning on pub.dev](https://pub.dev/packages/google_mlkit_barcode_scanning);
-[Flutter camera plugin cookbook](https://docs.flutter.dev/cookbook/plugins/picture-using-camera).
+[camera on pub.dev](https://pub.dev/packages/camera).
 
 Option 1 mockup: [`mockups/adr-13-option-1-mobile-scanner.html`](../mockups/adr-13-option-1-mobile-scanner.html)
 ([rendered preview](https://htmlpreview.github.io/?https://raw.githubusercontent.com/wiki/dennislwm/holovault/mockups/adr-13-option-1-mobile-scanner.html)).
