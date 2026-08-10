@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Approved
 date: 2026-08-06
 deciders: dennislwm
 ---
@@ -74,7 +74,10 @@ has.
 
 ## Decision Outcome
 
-Not decided by this proposal -- left to GATE B.
+Option 2 (`fl_chart` + filter + `shared_preferences`) -- Accepted at GATE B
+by the operator, 2026-08-10, despite this record's own Consequences below
+leaning Option 1. Human judgment at GATE B stands even when it differs
+from the record's own evidence-weighted lean.
 
 ### Consequences
 
