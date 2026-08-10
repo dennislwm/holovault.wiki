@@ -11,3 +11,4 @@
 | [ADR-10](decisions/adr-10-reimport-supersession.md) | User wants a re-import of an updated collection export to remove or flag items that no longer appear in the new file, instead of leaving every previously-imported row accumulating forever | Accepted | 2026-08-06 |
 | [ADR-11](decisions/adr-11-import-record-validation.md) | User wants a malformed CSV/JSON import record to fail loudly during import, not silently corrupt or crash on a partially imported collection item | Accepted | 2026-08-06 |
 | [ADR-12](decisions/adr-12-collection-value-trend-visualization.md) | User wants to see their collection's value trend over time instead of only browsing a flat list | Accepted | 2026-08-06 |
+| [ADR-13](decisions/adr-13-card-qr-scan-lookup.md) | User wants to scan a printed label/QR code on a physical card and have holovault jump straight to that card's collection entry, instead of manually searching or scrolling a list to find it | Proposed | 2026-08-10 |
