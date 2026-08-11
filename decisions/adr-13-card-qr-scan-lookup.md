@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Rejected
 date: 2026-08-10
 deciders: dennislwm
 ---
@@ -86,7 +86,18 @@ knowingly, not assume the threshold has been crossed.
 
 ## Decision Outcome
 
-Not decided by this proposal -- left to GATE B.
+**Rejected at GATE B.** This ADR's mechanism assumed a scannable code
+(QR/barcode) already exists on the physical card or its label -- but no
+real TCG export field carries one, and no label-printing step exists in
+holovault to create one. Every Considered Option here decodes a code that
+does not exist; there is nothing to scan. Confirmed by the human decider:
+"there is no scannable code field, unless you can scan an image of the
+card" -- image-based visual card recognition is a materially different
+problem (matching a photo against card art/text, not decoding an encoded
+string) with no evidenced approach, dependency, or local data to build
+against. Kept as Rejected rather than Deferred: there is no "Add when"
+trigger to state, since the missing ingredient (a code on the card itself)
+is outside holovault's control to create.
 
 ### Consequences
 
