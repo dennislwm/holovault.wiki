@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Approved
 date: 2026-08-11
 deciders: dennislwm
 ---
@@ -56,7 +56,10 @@ against a schema that may not match its own generated queries.
 
 ## Decision Outcome
 
-Not decided by this proposal -- left to GATE B.
+**Accepted at GATE B: Option 3, detect-and-fail.** Add a fallback branch
+to `MigrationStrategy.onUpgrade` for any `from` not explicitly handled,
+throwing a named, catchable exception instead of silently no-op'ing or
+attempting an unverified best-effort migration.
 
 ### Consequences
 
