@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-07-30
 deciders: dennislwm
 ---
@@ -56,6 +56,45 @@ extension, and the merged read layer.
 * Must not break `upsertItem`'s existing idempotency (ADR-01) -- whatever
   mechanism is chosen for overrides is additive to that, not a
   replacement.
+* **pyholofoil's config is a three-file split, not one file**, verified
+  directly against `13pyholofoil/app/transform.py:61-107,163-260` and the
+  three YAML files themselves: `datasette.local.yaml` is the only
+  human-edited file (declares `x-overrides-extra-columns` per table,
+  `x-overrides-tables`, `x-overrides-defaults` -- intent only, no queries);
+  `datasette.generated.yaml` is 100% machine-written by
+  `_generate_overrides_queries()` (`transform.py:163-220`, header states
+  "do not hand-edit") and holds the mechanical `copy-to-overrides`/
+  `backfill-null-extra-columns` SQL derived from the declared columns;
+  `datasette.yaml` is the merged output of the two
+  (`_merge_datasette_config()`, `transform.py:241-260`, base=generated,
+  overlay=local) -- the file Datasette actually loads at runtime. This
+  splits the "developer-declared config" driver above into two distinct
+  sub-questions Option 2 and Option 3 answer differently: (a) does
+  holovault need this generate+merge split at all, or does one file
+  suffice, and (b) what re-runs the generate step, and how reliably.
+* **Override persistence across re-import depends on the join key, not on
+  which option is chosen.** Verified against pyholofoil's own guarantee
+  (`transform.py:110-160`, `_ensure_overrides`): the overrides table is
+  `CREATE TABLE IF NOT EXISTS` (never dropped/recreated) and import
+  "never writes to this table" (line 113-114) -- overrides survive every
+  re-import because the merged view re-joins live on each read. holovault
+  must reproduce both properties for either option to inherit this
+  guarantee: `ensureOverridesSchema()` (Option 2) or the generated table's
+  migration (Option 3) must use `IF NOT EXISTS`, and `upsertItem`
+  (`database.dart:82-87`) must keep touching only `CollectionItems`. This
+  is a shared requirement, not a distinguishing factor between the two
+  options.
+* **holovault-specific join-key risk, absent from pyholofoil.**
+  `deleteMissingImportedIds` (`database.dart:97-101`, ADR-10) deletes a
+  `CollectionItems` row outright, including its autoincrement `id`, when
+  an item drops out of an import. pyholofoil's `products` table has no
+  equivalent delete-on-missing behavior, so this failure mode is new to
+  holovault: if the overrides table keys on `CollectionItems.id` rather
+  than `importedId`, an item that temporarily disappears from an import
+  and later reappears gets a NEW `id` on re-insert, orphaning its old
+  override row -- the user's override silently vanishes. The overrides
+  table must key on `importedId` (the stable text key), not the
+  autoincrement `id`, for either option.
 
 ## Considered Options
 
@@ -77,62 +116,62 @@ extension, and the merged read layer.
 
 ## Decision Outcome
 
-Chosen option: **Option 2**, over Option 3, on genuine tradeoffs rather
-than a hard constraint this time (Option 1 alone is still hard-ruled-out,
-per Decision Drivers). Option 3 is a real, working alternative -- not a
-dummy -- and offers real advantages Option 2 lacks: full type safety on
-override columns, and native reactive `.watch()` support on the merged
-view (resolving the exact Bad consequence Option 2 carries below).
-Option 2 wins anyway because:
+Chosen option: **Option 3**, over Option 2, on genuine tradeoffs (Option 1
+alone is still hard-ruled-out, per Decision Drivers). Option 2 is a real,
+working alternative -- not a dummy -- and offers a real advantage Option 3
+lacks: no second code-generation tool to build and maintain, and no
+config/schema staleness risk (see Option 2's Good consequences below).
+Option 3 wins anyway because:
 
-* Option 3 requires building and maintaining a *second* code-generation
-  tool (config -> Dart source, on top of drift's own `build_runner`) --
-  real ongoing tooling complexity, not a one-time cost.
-* Option 3's generated Dart source must be re-generated and the app
-  rebuilt every time the config changes, or the schema and config
-  silently drift apart with no runtime signal -- a failure mode pyholofoil
-  cannot have at all (`datasette.yaml` is read fresh on every process
-  run, so it's structurally impossible for pyholofoil's config and
-  runtime state to fall out of sync the way a stale codegen artifact
-  could here).
-* Option 2 mirrors pyholofoil's actual mechanism directly, config parsed
-  fresh at every app start -- Option 3 only mirrors pyholofoil's outcome
-  (a working overrides system), not its live-read property.
+* Full compile-time type safety on override columns -- a typed Dart field
+  (`overrides.isFavorite` as a real `bool?`), not `Map`/dynamic row access
+  with manual casting. A renamed or mistyped column fails the build, not
+  silently at runtime.
+* Native drift `.watch()` reactivity on the merged view -- UI screens
+  (ADR-04) get live updates for free via `db.select(db.mergedItemsView).watch()`,
+  instead of a hand-rolled polling/invalidation `Stream` wrapper Option 2
+  would require.
+* The persistence and join-key guarantees established in Decision Drivers
+  above (`IF NOT EXISTS`, keying on `importedId`) apply identically to
+  Option 3's generated table -- switching options does not weaken them.
 
-This is a real, revisitable tradeoff, not a closed question -- if
-override columns turn out to change often enough that Option 2's
-non-type-safe access becomes a real pain point, or if the
-`.watch()`-reactivity gap (see Consequences) proves costly to work
-around in ADR-04's implementation, Option 3 is a legitimate future
-reconsideration, not a rejected dead end.
+This is a real, accepted tradeoff, not a free win -- Option 3's staleness
+risk (generated Dart source only reflects the config as of the last
+regeneration; a forgotten `build_runner` re-run leaves schema and config
+silently out of sync, with no runtime signal, unlike pyholofoil's
+always-read-fresh `datasette.yaml`) is real and must be mitigated
+operationally: the pre-build codegen step should run as part of the same
+command that invokes `build_runner`, never as a separate manual step a
+developer can forget.
 
 ### Consequences
 
-* Good, because it mirrors pyholofoil's own already-working mechanism
-  directly, at the SQL-statement level, not just conceptually.
-* Good, because `customStatement`'s raw SQL gives `PRAGMA table_info`-style
-  introspection the same way pyholofoil's `_ensure_overrides()` uses it to
-  check for existing columns before adding one, avoiding a duplicate
-  `ALTER TABLE` on an already-present column.
-* Bad, because any column added this way falls outside drift's generated
-  type-safe row classes -- reading/writing an override-only column means
-  raw SQL result-set access (a `Map`/dynamic row), not a generated
-  `CollectionItemOverridesData` field, for every such column.
-* Bad, because the merged view, being a `customStatement`-created SQL
-  view rather than a `drift` `View` class, is not directly reachable
-  through drift's reactive `.watch()` streams the same way a generated
-  table/view is -- the UI-facing implementation (ADR-04) needs to account
-  for this when wiring reactivity, likely by wrapping a raw query in a
-  `Stream` manually rather than getting one for free.
-* Good (Option 3, rejected), because it would give full type safety on
-  override columns and native `.watch()` reactivity on the merged view --
-  both of Option 2's Bad consequences above go away under this option.
-* Bad (Option 3, rejected), because it requires building and maintaining
-  a second code-generation tool, and creates a real staleness risk: the
-  generated Dart source only reflects the config as of the last time it
-  was regenerated, with no structural guarantee (unlike pyholofoil's
-  always-read-fresh model) that config and schema stay in sync between
-  regenerations.
+* Good, because override columns get full compile-time type safety --
+  typed Dart fields via the generated `CollectionItemOverrides` table,
+  not raw SQL `Map` access.
+* Good, because the merged view is a real drift `View` class, giving
+  native `.watch()` reactivity to ADR-04's UI screens with no manual
+  `Stream` wrapper.
+* Good, because it still reproduces pyholofoil's proven three-part shape
+  (base table / overrides table / merged view) and its persistence
+  guarantee (`IF NOT EXISTS`, import never writes to the overrides table).
+* Bad, because it requires building and maintaining a *second*
+  code-generation tool (config -> Dart source, on top of drift's own
+  `build_runner`) -- real ongoing tooling complexity, not a one-time cost.
+* Bad, because the generated Dart source must be re-generated and the app
+  rebuilt every time the config changes, or the schema and config
+  silently drift apart with no runtime signal -- unlike pyholofoil, whose
+  `datasette.yaml` is read fresh on every process run and structurally
+  cannot fall out of sync this way. Mitigation: wire the codegen step into
+  the same command as `build_runner` so it can't be run alone and
+  forgotten.
+* Good (Option 2, rejected), because it mirrors pyholofoil's actual
+  mechanism directly -- config parsed fresh at every app start, no
+  staleness risk, no second toolchain.
+* Bad (Option 2, rejected), because override columns stay outside drift's
+  type-safe row classes (raw `Map` access, manual casting for non-text
+  types) and the merged view isn't reachable through `.watch()` without a
+  hand-rolled `Stream` wrapper -- both gaps Option 3 closes.
 
 ## References
 
