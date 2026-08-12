@@ -169,6 +169,20 @@
 
   .dropdown .caret { opacity: 0.55; font-size: 0.6rem; }
 
+  .toggle-chip {
+    background: var(--accent);
+    color: var(--paper);
+    font-size: 0.68rem;
+    padding: 5px 10px;
+    border-radius: 100px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .toggle-chip .check { font-size: 0.7rem; }
+
   .chart-card {
     background: var(--paper);
     border: 1px solid var(--line);
@@ -292,6 +306,7 @@
           <span class="dropdown">Set: Base Set <span class="caret">&#9662;</span></span>
           <span class="dropdown">Rarity: Holo <span class="caret">&#9662;</span></span>
           <span class="dropdown">Grade type: All <span class="caret">&#9662;</span></span>
+          <span class="toggle-chip"><span class="check">&#10003;</span> Exclude sealed</span>
         </div>
 
         <div class="chart-card">
@@ -335,7 +350,8 @@
 
   <ul class="callouts">
     <li>Filter row is now three native <code>DropdownButton</code> fields (Set, Rarity, Grade type added since REQ-019), each defaulting to "All" -- replaces the original dialog+chip picker and the "Save this filter" pill, since selection now auto-persists on change.</li>
+    <li>A fourth control, <code>FilterChip</code> "Exclude sealed" (REQ-022), ANDs <code>rarity != 'Sealed'</code> independently of the Grade type dropdown -- e.g. Grade type = PSA + Exclude sealed narrows to graded, non-sealed items without a dedicated "Singles" rule.</li>
     <li>Chart now plots two cumulative lines: value total (solid) and paid total (dashed, since REQ-020) -- header shows both figures, matching items list shows both per item.</li>
-    <li class="muted">This mock reflects the as-built screen; the original "nothing has asked for this yet" framing no longer applies -- REQ-015/019/020 are all Done, GATE C: Pass.</li>
+    <li class="muted">This mock reflects the as-built screen; the original "nothing has asked for this yet" framing no longer applies -- REQ-015/019/020/022 are all Done, GATE C: Pass (REQ-022 GATE C in progress at mock update time).</li>
   </ul>
 </div>
