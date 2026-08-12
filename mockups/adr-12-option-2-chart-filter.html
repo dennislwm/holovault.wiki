@@ -1,4 +1,4 @@
-<title>ADR-12 Option 2: fl_chart + filter + save</title>
+<title>ADR-12 Option 2: fl_chart + filter (as built)</title>
 <style>
   :root {
     --ink: #14171f;
@@ -155,17 +155,19 @@
 
   .chip .x { opacity: 0.55; }
 
-  .save-pill {
-    align-self: flex-start;
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    color: var(--accent);
-    border: 1px solid var(--accent);
-    border-radius: 100px;
-    padding: 4px 10px;
-    margin-top: -6px;
+  .dropdown {
+    background: var(--chip-bg);
+    color: var(--chip-text);
+    font-size: 0.68rem;
+    padding: 5px 8px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-weight: 600;
   }
+
+  .dropdown .caret { opacity: 0.55; font-size: 0.6rem; }
 
   .chart-card {
     background: var(--paper);
@@ -225,11 +227,18 @@
 
   .item-row .name { font-size: 0.82rem; font-weight: 600; }
   .item-row .meta { font-size: 0.66rem; color: var(--text-mute); }
+  .item-row .prices { text-align: right; }
   .item-row .price {
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
     font-variant-numeric: tabular-nums;
     font-size: 0.8rem;
     font-weight: 700;
+  }
+  .item-row .paid {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.65rem;
+    color: var(--text-mute);
   }
 
   .item-row.dim { opacity: 0.35; }
@@ -268,7 +277,7 @@
 
 <div class="page">
   <p class="eyebrow">ADR-12 &middot; Option 2</p>
-  <h1>fl_chart + filter + save</h1>
+  <h1>fl_chart + filter (as built)</h1>
 
   <div class="phone">
     <div class="screen">
@@ -280,19 +289,17 @@
       </div>
       <div class="screen-body">
         <div class="chip-row">
-          <span class="chip">Set: Base <span class="x">&times;</span></span>
-          <span class="chip">Rarity: Holo <span class="x">&times;</span></span>
-          <span class="chip">+ Add filter</span>
+          <span class="dropdown">Set: Base Set <span class="caret">&#9662;</span></span>
+          <span class="dropdown">Rarity: Holo <span class="caret">&#9662;</span></span>
+          <span class="dropdown">Grade type: All <span class="caret">&#9662;</span></span>
         </div>
-        <span class="save-pill">Save this filter</span>
 
         <div class="chart-card">
           <div class="chart-figures">
             <div>
-              <div class="now">$690</div>
-              <div class="caption">filtered: Base, Holo</div>
+              <div class="now">690.00</div>
+              <div class="caption">Paid: 480.00</div>
             </div>
-            <div class="delta">+41.2%</div>
           </div>
           <svg viewBox="0 0 240 90" width="100%" height="90" preserveAspectRatio="none">
             <defs>
@@ -304,30 +311,31 @@
             <polyline points="0,70 40,68 80,64 120,54 160,50 200,34 240,24" fill="none" stroke="#3e6b5c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             <polygon points="0,70 40,68 80,64 120,54 160,50 200,34 240,24 240,90 0,90" fill="url(#fill2)"/>
             <circle cx="240" cy="24" r="3.5" fill="#3e6b5c"/>
+            <polyline points="0,78 40,76 80,72 120,66 160,60 200,50 240,44" fill="none" stroke="#c2793a" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <div class="axis-labels"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span></div>
         </div>
 
-        <div class="list-label">Matching items &middot; 6</div>
+        <div class="list-label">Matching items &middot; 3</div>
         <div class="item-row">
           <div><div class="name">Charizard VMAX</div><div class="meta">Base Set &middot; Holo</div></div>
-          <div class="price">$210.00</div>
+          <div class="prices"><div class="price">210.00</div><div class="paid">Paid: 150.00</div></div>
         </div>
         <div class="item-row">
           <div><div class="name">Blastoise</div><div class="meta">Base Set &middot; Holo</div></div>
-          <div class="price">$140.00</div>
+          <div class="prices"><div class="price">140.00</div><div class="paid">Paid: 100.00</div></div>
         </div>
         <div class="item-row dim">
           <div><div class="name">Venusaur</div><div class="meta">Base Set &middot; Holo</div></div>
-          <div class="price">$95.00</div>
+          <div class="prices"><div class="price">95.00</div><div class="paid">Paid: 70.00</div></div>
         </div>
       </div>
     </div>
   </div>
 
   <ul class="callouts">
-    <li>Same chart, plus a filter row and a save-filter control above it.</li>
-    <li>Filter UI, filter state, and `shared_preferences` persistence are all new — none of it exists in `collection_list_screen.dart` today.</li>
-    <li class="muted">Nothing has asked for this yet — it's built ahead of evidence.</li>
+    <li>Filter row is now three native <code>DropdownButton</code> fields (Set, Rarity, Grade type added since REQ-019), each defaulting to "All" -- replaces the original dialog+chip picker and the "Save this filter" pill, since selection now auto-persists on change.</li>
+    <li>Chart now plots two cumulative lines: value total (solid) and paid total (dashed, since REQ-020) -- header shows both figures, matching items list shows both per item.</li>
+    <li class="muted">This mock reflects the as-built screen; the original "nothing has asked for this yet" framing no longer applies -- REQ-015/019/020 are all Done, GATE C: Pass.</li>
   </ul>
 </div>
