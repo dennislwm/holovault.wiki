@@ -1,5 +1,5 @@
 ---
-status: Accepted
+status: Proposed
 date: 2026-08-13
 deciders: dennislwm
 ---
@@ -133,8 +133,7 @@ existing filter mechanism.
 
 ## Decision Outcome
 
-Option 2 (`fl_chart` horizontal `BarChartData` leaderboard) -- Accepted at
-GATE B by the operator, 2026-08-13.
+Pending GATE B.
 
 ### Consequences
 
