@@ -143,7 +143,11 @@ screen, not ad hoc criteria).
     `searchFieldsExtractor` (`(item) => [item.name, item.setName]`) --
     genuinely parallel to Option 1's free-text fallback, verified against
     `local_query_filter`'s real documented API (see Decision Drivers), not
-    a per-clause field selection.
+    a per-clause field selection. Note: Option 2's `searchFieldsExtractor`
+    covers two fields (`name`, `setName`); Option 1's `LIKE` fallback
+    covers `name` only -- both are developer-fixed field sets (neither
+    lets the user pick which fields to search), so this is a scope
+    difference, not a mechanism difference.
   New dependency with thin real-world adoption (18 weekly downloads,
   unverified this pass) and more UI surface to build (sequential
   field/operator/value pickers, add/remove rows, a separate search input)
@@ -218,3 +222,21 @@ Coverage: N/A — GATE A only, Decision Outcome still Pending GATE B.
 First pass: **Revise** — Option 1's free-text `LIKE` fallback was overstated as "already verified" via drift's `customSelect` docs, when those docs only demonstrate plain equality binding, no `LIKE`/wildcard example.
 
 Second pass (final, revise-once budget): **Pass** — the hedge is consistent everywhere the `LIKE` fallback is discussed (Decision Drivers, Option 1's body, the mockup callout), all stating it is "NOT independently confirmed against drift's own docs" and distinguishing it from the confirmed equality-binding/comparison-operator claim. Nothing backslides into asserting the `LIKE`/wildcard case as settled fact; the SQLite grammar citation only supports that `LIKE` is standard SQL syntax, not that drift's binding demonstrably handles it. The hedge stays usable as a real decision driver rather than hedging into uselessness. `Implementation.md`'s 6 invariants re-checked, none concern search/filter. Mockups and prior Anti-Practices findings unaffected, untouched by this revision.
+
+## Gate A Findings (fresh revision, Option 2 made explicit)
+
+Permission prompts: none — WebFetch to pub.dev/documentation and pub.dev/packages, Read, and Bash `ls` all match this session's allowed tool usage; no prompts were triggered.
+
+**Verdict: Pass**
+
+Independent re-verification of the `local_query_filter` API citation: WebFetch of `https://pub.dev/documentation/local_query_filter/latest/` confirms `QueryFilter` exposes both `searchTerm` (string) and `searchFieldsExtractor` (a function returning a list of field values, e.g. `(p) => [p.name]`), described as case-insensitive multi-field text search, executed after constraints and before sorting. Matches the ADR's Decision Drivers claim and Option 2's body text verbatim — not overstated.
+
+Material-difference check: Option 2's `searchFieldsExtractor` is developer-configured (`(item) => [item.name, item.setName]`, two fields) versus Option 1's fallback, hardcoded to `name` only (one field). Both are non-user-selectable, code-fixed field sets. Real scope difference (1 vs 2 fields), not a category difference from Option 1's mechanism — "genuinely parallel" framing holds. Noted explicitly in the ADR body per this finding.
+
+Add-clause sequential-picker internal consistency: the flow-hint's operator scoping matches both the Decision Drivers text and Option 1's operator list verbatim. No contradiction found.
+
+Mockup check: `Mockup: Option 2 -- mockups/adr-18-option-2-filterbuilder-localqueryfilter.html, exists`. Contains a search-bar element above the clause rows and a flow-hint describing the sequential field->operator->value picker, matching the ADR's textual claims.
+
+Feasibility: `Feasibility: local_query_filter's searchTerm/searchFieldsExtractor renders the mock's search-bar element as shown`.
+
+Invariants: none broken (unchanged, re-checked). No new Dummy-alternative, Sprint-or-rush, or wiki-placement issues introduced by this revision.
