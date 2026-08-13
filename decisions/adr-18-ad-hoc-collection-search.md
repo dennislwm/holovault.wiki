@@ -184,3 +184,9 @@ Mockup check: `Mockup: Option 1 -- mockups/adr-18-option-1-searchbar-customselec
 Feasibility check: `Feasibility: customSelect renders the mock's layout as shown` / `Feasibility: local_query_filter renders the mock's layout as shown`.
 
 Coverage: N/A — GATE A only, Decision Outcome still Pending GATE B.
+
+## Gate A Findings (revise-once, on operator/free-text expansion)
+
+First pass: **Revise** — Option 1's free-text `LIKE` fallback was overstated as "already verified" via drift's `customSelect` docs, when those docs only demonstrate plain equality binding, no `LIKE`/wildcard example.
+
+Second pass (final, revise-once budget): **Pass** — the hedge is consistent everywhere the `LIKE` fallback is discussed (Decision Drivers, Option 1's body, the mockup callout), all stating it is "NOT independently confirmed against drift's own docs" and distinguishing it from the confirmed equality-binding/comparison-operator claim. Nothing backslides into asserting the `LIKE`/wildcard case as settled fact; the SQLite grammar citation only supports that `LIKE` is standard SQL syntax, not that drift's binding demonstrably handles it. The hedge stays usable as a real decision driver rather than hedging into uselessness. `Implementation.md`'s 6 invariants re-checked, none concern search/filter. Mockups and prior Anti-Practices findings unaffected, untouched by this revision.
