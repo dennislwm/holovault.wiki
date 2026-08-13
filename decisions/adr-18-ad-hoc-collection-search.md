@@ -64,12 +64,22 @@ screen, not ad hoc criteria).
   and `LIKE` are core SQL syntax, not a drift-specific feature -- confirmed
   against [SQLite's own expression grammar](https://www.sqlite.org/lang_expr.html)
   (`comparisonOperator` and `LIKE` are both listed as standard expression
-  operators). `customSelect` (already verified above) accepts any raw SQL
-  string with bound `Variable`s for values -- the operator itself is
-  emitted into the SQL string, only the right-hand value is parameter-bound,
-  so every operator and the `LIKE`-based free-text fallback are both
-  directly expressible through the same already-verified `customSelect`
-  mechanism, not a separate or unverified capability.
+  operators). The comparison operators are directly expressible through
+  `customSelect`'s already-verified mechanism (operator emitted into the
+  raw SQL string, only the value parameter-bound via `Variable`) -- this
+  extends the same confirmed equality-binding example
+  (`WHERE category = ?`) drift's own docs demonstrate, so it is verified,
+  not inferred.
+  **The `LIKE` free-text fallback is NOT independently confirmed against
+  drift's own documentation** -- drift's `customSelect` docs page
+  demonstrates plain equality binding only, with no `LIKE`/wildcard
+  example. Binding a pre-wrapped `'%value%'` string as the parameter
+  (rather than writing wildcards into the SQL text) is standard SQLite
+  parameter-binding practice, not something `customSelect` needs to
+  special-case since it forwards bound values unmodified -- but this is
+  reasoning from the already-verified raw-binding primitive, not a
+  citation to a source that demonstrates it. Flagged here per this wiki's
+  citation-verification rule rather than stated as settled fact.
 
 ## Considered Options
 
@@ -92,10 +102,13 @@ screen, not ad hoc criteria).
     is parameter-bound).
   - **Free-text fallback**: input matching neither a recognized field name
     nor an operator character falls back to
-    `name LIKE '%<input>%'` (parameter-bound) -- e.g. typing `Charizard`
-    finds every item whose name contains it, no field prefix needed. One
-    additional `if` branch in the same parser, no new widget, no new
-    dependency.
+    `name LIKE ?` with the parameter pre-wrapped as `'%<input>%'` -- e.g.
+    typing `Charizard` finds every item whose name contains it, no field
+    prefix needed. One additional `if` branch in the same parser, no new
+    widget, no new dependency. **Not independently confirmed against
+    drift's own docs** (see Decision Drivers) -- standard SQLite
+    parameter-binding practice, reasoned from `customSelect`'s already-
+    verified raw-binding mechanism, not a cited demonstration.
   Needs a small parser (structured-clause detection, operator-to-SQL
   mapping, free-text fallback) and syntax-hint text -- more code to own
   than a structured builder, but a single familiar text-input interaction

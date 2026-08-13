@@ -271,7 +271,7 @@
   </div>
 
   <ul class="callouts">
-    <li>One <code>TextField</code> above the item list. Structured clauses (numeric/date fields: <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code> <code>=</code> <code>!=</code>; text fields: <code>=</code>/<code>:</code> <code>!=</code>) or plain text with no field prefix, which falls back to a <code>name LIKE '%...%'</code> substring match -- both parsed into one WHERE clause, executed via drift's <code>customSelect</code>, an already-installed dependency, no new package.</li>
+    <li>One <code>TextField</code> above the item list. Structured clauses (numeric/date fields: <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code> <code>=</code> <code>!=</code>; text fields: <code>=</code>/<code>:</code> <code>!=</code>) are verified against drift's <code>customSelect</code> equality-binding example. Plain text with no field prefix falls back to a <code>name LIKE</code> substring match, pre-wrapped as the bound parameter -- standard SQLite practice, not independently confirmed against drift's own docs (see ADR Decision Drivers). Both share one parser, one WHERE clause, drift's already-installed <code>customSelect</code>, no new package.</li>
     <li>Matches Shiny's own reference precedent: a dedicated "search" control distinct from sort/filter (`reference/shiny/collection-list.md`).</li>
     <li>A mini query language needs its own parser and syntax hint text -- more code to own than a structured builder, but a single familiar text-input pattern.</li>
     <li>Runs against the local SQLite file directly -- no in-memory duplication of the collection needed.</li>
