@@ -1,8 +1,21 @@
 ---
-status: Rejected
+status: Proposed
 date: 2026-08-13
 deciders: dennislwm
 ---
+
+**Notes:** loop: take -- GATE A's Reject was itself a false negative: the
+verifier queried the raw JSON with the Dart column name `gradeType`
+(camelCase), which is not a key in `ShinyExport-20260808.json` (`jq` on a
+missing key returns `null`, misread as "always null"). The real JSON field
+is `grade_type` (snake_case) and does hold `"PSA"`/`"Ungraded"` across all
+323 rows, confirmed directly: `jq '[.[] | .grade_type] | unique'` ->
+`["PSA","Ungraded"]`. Also confirmed end-to-end against the import path:
+`lib/screens/collection_list_screen.dart:92` maps `row['grade_type']`
+(raw JSON) directly to the `gradeType` Dart column -- the derivation this
+ADR proposes is grounded in the real pipeline, not just the raw file.
+Decision Drivers below corrected to name the raw JSON field explicitly as
+`grade_type` to remove the ambiguity that caused the false Reject.
 
 # User wants to see their collection's composition split by category, not only a flat list, a value trend, or a per-item return ranking
 
@@ -32,11 +45,12 @@ line and a proportional bar underneath.
 * `lib/database/database.dart:35` (`rarity`, nullable `TextColumn`) and
   `:43` (`gradeType`, nullable `TextColumn`) -- both real, already-persisted
   columns, verified directly against the schema. No migration needed.
-* `13pyholofoil/input/ShinyExport-20260808.json`, read directly (rows
-  1-60) and queried with `jq` -- `rarity` takes the literal value
-  `"Sealed"` for sealed products; `gradeType` takes only two real values,
-  `"PSA"` and `"Ungraded"`. Category derivation confirmed against real
-  data, not assumed: `rarity == 'Sealed'` -> Sealed; else
+* `13pyholofoil/input/ShinyExport-20260808.json`, queried with `jq` across
+  all 323 rows -- the raw JSON field `grade_type` (snake_case; maps to the
+  Dart `gradeType` column via `lib/screens/collection_list_screen.dart:92`)
+  takes only two real values, `"PSA"` and `"Ungraded"`; `rarity` takes the
+  literal value `"Sealed"` for sealed products. Category derivation
+  confirmed against real data: `rarity == 'Sealed'` -> Sealed; else
   `gradeType == 'Ungraded'` -> Ungraded; else -> Graded.
 * `decisions/adr-12-collection-value-trend-visualization.md`,
   `decisions/adr-15-persistent-tab-navigation.md`,
