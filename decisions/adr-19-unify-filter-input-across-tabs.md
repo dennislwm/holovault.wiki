@@ -158,3 +158,23 @@ Option 1 mockup: [`mockups/adr-19-option-1-full-replacement.html`](../mockups/ad
 
 Option 2 mockup: [`mockups/adr-19-option-2-quick-clause-chips.html`](../mockups/adr-19-option-2-quick-clause-chips.html)
 ([rendered preview](https://htmlpreview.github.io/?https://raw.githubusercontent.com/wiki/dennislwm/holovault/mockups/adr-19-option-2-quick-clause-chips.html)).
+
+## Gate A Findings
+
+Permission prompts: none.
+
+**Verdict: Pass**
+
+1. Duplication claim verified real -- `best_returns_screen.dart:23` even carries its own `// ponytail: duplicates ValueTrendScreen's _filterDropdown` comment.
+2. `lib/collection_search.dart`'s `SearchField`/`SearchOperator`/`SearchClause`/`filterCollectionItems()`/`distinctValuesFor()` all exist exactly as claimed; field-mapping claim (text fields equal/notEqual only, numeric fields full operator set) holds.
+3. `_showAddClauseSheet` confirmed private top-level function at the cited location.
+4. Zero `SharedPreferences` matches in `collection_list_screen.dart` confirmed -- no-persistence claim accurate.
+5. `jsonEncode`/`SearchClause` serialization claim correctly states the explicit map-conversion step is required, not a bare "just works" claim -- the earlier fix holds.
+6. Both mocks exist and match their options' UI claims. `Mockup: Option 1 -- exists` / `Mockup: Option 2 -- exists`.
+7. `Feasibility: Option 1 mechanism renders the mock's layout as shown` / `Feasibility: Option 2 mechanism renders the mock's layout as shown`. Option 2's illustrative chip values correctly framed as layout reference, not live data.
+8. Options are genuinely distinct -- Option 2 adds a `distinctValuesFor()`-driven quick-chip row Option 1 lacks. No disguised status quo.
+9. Anti-Practices / Definition of Done: no Dummy alternative, no Sprint-or-rush, both options apply uniformly across all three tabs.
+10. `Invariants: supersedes ADR-12, ADR-16 -- fixed-dropdown filter-input mechanism` -- correctly invoked, real proposed alternative in both options.
+11. Placement ladder: genuine >=2-option decision, correctly an ADR.
+
+No blocking findings.
