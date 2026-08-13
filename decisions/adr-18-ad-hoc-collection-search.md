@@ -136,8 +136,11 @@ screen, not ad hoc criteria).
     after the field, so no invalid field/operator combination (e.g. `>`
     on a text field) can ever be selected; picking an operator reveals
     the value input last (a number field for numeric/date, a dropdown of
-    real distinct values for text fields). Three sequential steps, not
-    three simultaneous dropdowns.
+    real distinct values for text fields, scoped to items still matching
+    every clause already added -- not the full unfiltered collection, so
+    picking a second clause's value never offers a value that would
+    already yield zero results). Three sequential steps, not three
+    simultaneous dropdowns.
   - **Free-text search**: a plain search input at the top of the builder
     (above any clause rows), wired to `QueryFilter`'s own `searchTerm` +
     `searchFieldsExtractor` (`(item) => [item.name, item.setName]`) --
@@ -147,7 +150,11 @@ screen, not ad hoc criteria).
     covers two fields (`name`, `setName`); Option 1's `LIKE` fallback
     covers `name` only -- both are developer-fixed field sets (neither
     lets the user pick which fields to search), so this is a scope
-    difference, not a mechanism difference.
+    difference, not a mechanism difference. The search input is
+    independent of the clause builder -- no clause needs to be added to
+    use it, and it applies with zero clauses present. How the two combine
+    when both are active simultaneously (AND together, or search-only
+    takes precedence) is not yet decided.
   New dependency with thin real-world adoption (18 weekly downloads,
   unverified this pass) and more UI surface to build (sequential
   field/operator/value pickers, add/remove rows, a separate search input)
