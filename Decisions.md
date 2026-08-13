@@ -17,3 +17,4 @@
 | [ADR-15](decisions/adr-15-persistent-tab-navigation.md) | User wants Collection and Value trend to stay reachable as persistent tabs, not a one-off pushed screen that tears down on back-navigation | Accepted | 2026-08-13 |
 | [ADR-16](decisions/adr-16-annualized-return-ranking.md) | User wants to see which collection items delivered the best annualized return, not only a cumulative value trend with no way to identify top performers | Accepted | 2026-08-13 |
 | [ADR-17](decisions/adr-17-collection-composition-breakdown.md) | User wants to see their collection's composition split by category, not only a flat list, a value trend, or a per-item return ranking | Accepted | 2026-08-13 |
+| [ADR-18](decisions/adr-18-ad-hoc-collection-search.md) | User wants to search their collection by an ad hoc, never-before-typed criterion, not be limited to whatever fixed filter chips a developer has already built for a different screen | Proposed | 2026-08-13 |

@@ -1,0 +1,304 @@
+<title>ADR-18 Option 2: structured filter builder, local_query_filter</title>
+<style>
+  :root {
+    --ink: #14171f;
+    --paper: #f6f4ef;
+    --paper-raised: #ffffff;
+    --line: #dcd8cc;
+    --text: #1c1f26;
+    --text-mute: #6b6a62;
+    --accent: #3e6b5c;
+    --accent-soft: #dbe6e1;
+    --chrome: #14171f;
+    --shadow: 0 24px 48px -24px rgba(20, 23, 31, 0.35);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #14171f;
+      --paper-raised: #1b1f29;
+      --line: #2c303b;
+      --text: #ece9e0;
+      --text-mute: #93938c;
+      --accent: #6fa590;
+      --accent-soft: #24352f;
+      --chrome: #0b0d12;
+      --shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #14171f;
+    --paper-raised: #1b1f29;
+    --line: #2c303b;
+    --text: #ece9e0;
+    --text-mute: #93938c;
+    --accent: #6fa590;
+    --accent-soft: #24352f;
+    --chrome: #0b0d12;
+    --shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--text);
+    font-family: -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    padding: 56px 24px 80px;
+  }
+
+  .page { max-width: 460px; margin: 0 auto; }
+
+  .eyebrow {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 10px;
+  }
+
+  h1 {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-size: clamp(1.5rem, 3.2vw, 1.9rem);
+    line-height: 1.15;
+    margin: 0 0 20px;
+    text-wrap: balance;
+  }
+
+  .phone {
+    width: 300px;
+    height: 620px;
+    background: var(--chrome);
+    border-radius: 46px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    position: relative;
+    margin: 0 auto;
+  }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    background: var(--paper-raised);
+    border-radius: 34px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 26px;
+    background: #05060a;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    z-index: 5;
+  }
+
+  .statusbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 22px 2px;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .navbar {
+    display: flex;
+    align-items: center;
+    padding: 6px 16px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .navtitle { font-weight: 700; font-size: 0.98rem; }
+
+  .screen-body {
+    flex: 1;
+    overflow: hidden;
+    padding: 12px 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .builder-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-mute);
+  }
+
+  .clause-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 5px 6px;
+  }
+
+  .clause-row .chip {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.62rem;
+    font-weight: 600;
+    padding: 3px 6px;
+    border-radius: 6px;
+  }
+
+  .clause-row .rm {
+    margin-left: auto;
+    font-size: 0.7rem;
+    color: var(--text-mute);
+    width: 16px;
+    text-align: center;
+  }
+
+  .add-clause {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.68rem;
+    color: var(--accent);
+    padding: 5px 2px;
+  }
+
+  .add-clause .plus {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  .result-count {
+    font-size: 0.64rem;
+    color: var(--text-mute);
+    padding: 4px 2px 0;
+  }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.74rem;
+  }
+
+  .result-row .rname { font-weight: 600; }
+  .result-row .rmeta { color: var(--text-mute); font-size: 0.66rem; }
+
+  .bottomnav {
+    display: flex;
+    border-top: 1px solid var(--line);
+    background: var(--paper-raised);
+    padding: 8px 0 10px;
+  }
+
+  .bottomnav .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.6rem;
+    color: var(--text-mute);
+    font-weight: 600;
+  }
+
+  .bottomnav .tab .icon { font-size: 1.1rem; }
+  .bottomnav .tab.active { color: var(--accent); }
+
+  .callouts {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .callouts li {
+    display: flex;
+    gap: 9px;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--text);
+  }
+
+  .callouts li::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: 8px;
+  }
+</style>
+
+<div class="page">
+  <p class="eyebrow">ADR-18 &middot; Option 2</p>
+  <h1>Structured filter builder, local_query_filter</h1>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>&#9679;&#9679;&#9679; 5G &#128274;</span></div>
+      <div class="navbar"><span class="navtitle">Collection</span></div>
+      <div class="screen-body">
+        <p class="builder-label">Ad hoc filter</p>
+        <div class="clause-row">
+          <span class="chip">Value</span><span class="chip">&gt;</span><span class="chip">100</span>
+          <span class="rm">&times;</span>
+        </div>
+        <div class="clause-row">
+          <span class="chip">Rarity</span><span class="chip">=</span><span class="chip">Sealed</span>
+          <span class="rm">&times;</span>
+        </div>
+        <div class="add-clause"><span class="plus">+</span> Add clause</div>
+        <p class="result-count">4 matching items</p>
+        <div class="result-row">
+          <div><div class="rname">Booster Box</div><div class="rmeta">Sealed &middot; $783.35</div></div>
+        </div>
+        <div class="result-row">
+          <div><div class="rname">Charizard ex</div><div class="rmeta">Sealed &middot; $177.92</div></div>
+        </div>
+        <div class="result-row">
+          <div><div class="rname">Mewtwo ex</div><div class="rmeta">Sealed &middot; $1472.00</div></div>
+        </div>
+      </div>
+      <div class="bottomnav">
+        <div class="tab active"><span class="icon">&#128230;</span>Collection</div>
+        <div class="tab"><span class="icon">&#128200;</span>Value trend</div>
+        <div class="tab"><span class="icon">&#127942;</span>Best Returns</div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="callouts">
+    <li>Structured, addable/removable clause rows (field + operator + value, each a dropdown/chip), composed at runtime via <code>local_query_filter</code>'s (pub.dev) typed constraint composition -- no text parsing, no syntax to learn.</li>
+    <li>Filters run in-memory over the already-loaded <code>List&lt;CollectionItem&gt;</code>, same data the list/other tabs already hold -- no new SQL path.</li>
+    <li>New dependency: <code>local_query_filter</code>, published 5 months ago, 160 pub points, but only 18 weekly downloads -- thin adoption, worth weighing against drift's already-installed <code>customSelect</code>.</li>
+    <li>More UI surface to build (dropdowns per clause, add/remove rows) than a single search field.</li>
+  </ul>
+</div>

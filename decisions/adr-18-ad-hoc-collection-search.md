@@ -1,0 +1,118 @@
+---
+status: Proposed
+date: 2026-08-13
+deciders: dennislwm
+---
+
+# User wants to search their collection by an ad hoc, never-before-typed criterion, not be limited to whatever fixed filter chips a developer has already built for a different screen
+
+## Context and Problem Statement
+
+`CollectionListScreen` (ADR-04) has no search or filter surface at all
+(confirmed: `grep -in "search\|TextField" lib/screens/collection_list_screen.dart`
+returns zero matches). `ValueTrendScreen` (ADR-12/REQ-015,019,020,022) added
+filter chips, but only for a fixed, developer-enumerated field set (Set,
+Rarity, Grade type, Exclude sealed) on that one screen -- a genuinely new
+question ("which items cost more than their current value," "items added
+in the last 30 days") still has no path except a developer adding another
+dropdown somewhere.
+
+Reframed from `13pyholofoil` ADR-28 ("a genuinely new question the
+operator hasn't asked before still has to be typed as raw SQL from
+scratch"), stripped of its LLM/MCP/natural-language mechanism entirely --
+the underlying problem this ADR keeps is only "an ad hoc criterion has no
+path to an answer without a developer adding a new fixed control first."
+pyholofoil's own ADR-28 explicitly distinguishes this from persisting/
+replaying an already-authored query (its ADR-07) as "a capability class
+neither prior ADR considered" -- the same distinction applies here against
+holovault's ADR-12 (a fixed, enumerated filter-chip mechanism for one
+screen, not ad hoc criteria).
+
+## Decision Drivers
+
+* `lib/screens/collection_list_screen.dart` -- grepped directly: no
+  `search`/`TextField` reference anywhere. No ad hoc query surface exists
+  in the app today.
+* `decisions/adr-12-collection-value-trend-visualization.md` -- read in
+  full: its Decision Outcome scopes only `ValueTrendScreen`'s fixed filter
+  chips (Set/Rarity/Grade type/Exclude sealed). Does not overlap with this
+  ADR's ad hoc/never-enumerated criterion, the same category-tier
+  distinction pyholofoil's ADR-28 draws against its own ADR-07.
+* `reference/shiny/collection-list.md` -- human-saved Shiny screenshot
+  note: the collected-items list header shows "count, results value,
+  **search**, sort/filter/details controls" as distinct elements -- real
+  prior art in the same UI domain treating search as its own control, not
+  folded into sort/filter.
+* https://drift.simonbinder.eu/sql_api/custom_queries -- verified via
+  fetch: `customSelect`/`customSelectStream` run raw SQL with
+  parameter-bound `Variable`s, returning untyped rows the caller parses
+  manually (`row.read<T>('column')`). `customStatement` covers advanced
+  statements outside the fluent API. `drift` is already an installed
+  dependency (ADR-01) -- no new package for this mechanism.
+* https://pub.dev/packages/local_query_filter -- verified via fetch: "a
+  type-safe, composable query engine for client-side filtering, searching,
+  sorting, and pagination of in-memory collections in Dart and Flutter."
+  160 pub points, published 5 months ago, but only 18 weekly downloads --
+  thin adoption relative to the drift mechanism, which needs no new
+  dependency at all. Not currently a `pubspec.yaml` dependency.
+* `lib/database/database.dart:27-52` -- `CollectionItems`' columns
+  (`rarity`, `valueTotal`, `valuePerUnit`, `paidTotal`, `paidPerUnit`,
+  `dateAdded`, etc.) are the real fields either option's criteria would
+  reference -- both options operate on the same already-typed schema, no
+  migration needed either way.
+
+## Considered Options
+
+* Option 1: free-text search bar, drift `customSelect` -- one `TextField`
+  above the item list; typed `field:operator:value` clauses (e.g.
+  `value>100`, `rarity:Sealed`) parsed into a WHERE clause and executed via
+  `customSelect` directly against the local SQLite file. Zero new
+  dependency. Matches the Shiny reference's own "search" control. Needs a
+  small parser and syntax-hint text for the mini query language -- more
+  code to own than a structured builder, but a single familiar
+  text-input interaction.
+* Option 2: structured filter builder, `local_query_filter` -- addable/
+  removable clause rows (field + operator + value, each a dropdown/chip),
+  composed at runtime via `local_query_filter`'s typed constraint
+  composition over the already-loaded `List<CollectionItem>`. No syntax to
+  learn or parse, but a new dependency with thin real-world adoption (18
+  weekly downloads) and more UI surface to build (per-clause dropdowns,
+  add/remove rows) than a single search field.
+
+## Decision Outcome
+
+Pending GATE B.
+
+### Consequences
+
+* Good (Option 1), because it needs no new dependency, matches the Shiny
+  reference's own "search" pattern, and runs directly against the local
+  SQLite file with no in-memory duplication of the collection.
+* Good (Option 2), because a structured builder needs no query-language
+  syntax for the user to learn, and `local_query_filter`'s typed
+  constraint composition avoids hand-writing a parser.
+* Bad (Option 1), because the mini query language (`value>100`,
+  `rarity:Sealed`) is bespoke syntax the app must document and parse
+  correctly, and a malformed clause needs graceful handling.
+* Bad (Option 2), because `local_query_filter`'s real-world adoption is
+  thin (18 weekly downloads against a 5-month-old publish date) for a
+  capability drift's already-installed `customSelect` can also provide,
+  and the per-clause dropdown UI is more surface to build and maintain.
+* Neutral, because both options operate on the same already-typed
+  `CollectionItems` columns -- no schema change either way, and either
+  could later be replaced by the other without touching the underlying
+  data model.
+
+## References
+
+`lib/screens/collection_list_screen.dart`; `lib/database/database.dart`;
+`decisions/adr-12-collection-value-trend-visualization.md`;
+`reference/shiny/collection-list.md`;
+[Custom queries on drift.simonbinder.eu](https://drift.simonbinder.eu/sql_api/custom_queries);
+[local_query_filter on pub.dev](https://pub.dev/packages/local_query_filter).
+
+Option 1 mockup: [`mockups/adr-18-option-1-searchbar-customselect.html`](../mockups/adr-18-option-1-searchbar-customselect.html)
+([rendered preview](https://htmlpreview.github.io/?https://raw.githubusercontent.com/wiki/dennislwm/holovault/mockups/adr-18-option-1-searchbar-customselect.html)).
+
+Option 2 mockup: [`mockups/adr-18-option-2-filterbuilder-localqueryfilter.html`](../mockups/adr-18-option-2-filterbuilder-localqueryfilter.html)
+([rendered preview](https://htmlpreview.github.io/?https://raw.githubusercontent.com/wiki/dennislwm/holovault/mockups/adr-18-option-2-filterbuilder-localqueryfilter.html)).
