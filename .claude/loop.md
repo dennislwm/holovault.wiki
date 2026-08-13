@@ -282,8 +282,9 @@ violate.
 ## 4. GATE B (human)
 
 Accept / edit / defer / reject / hold / no answer. PRINT the record's title,
-its considered options and the trade-off, then park it and continue. Do NOT
-branch on whether a human is present.
+its considered options and the trade-off, offer the GATE B comparison
+checklist below, then park it and continue. Do NOT branch on whether a
+human is present.
 
 - Accept -> status Approved. Before Implement, file ONE REQ now if none
   exists yet for this ADR (status Open, description mirroring the
@@ -311,6 +312,18 @@ branch on whether a human is present.
   when ready to implement.
 - No answer -> stays Proposed, no `Held:` line; DOES block rung (c) until
   answered.
+
+### GATE B comparison checklist
+
+Every record, right after the print above, one line: "Want the full option
+comparison (persistence / user friendliness / reliability / idempotency /
+risks / dependencies / future-proofing / maintainability / costs /
+benefits / performance / UI-reactivity / public issues research / library
+maturity / active maintenance / official-package status) before
+deciding?" Yes -> invoke the `i-have-adhd` skill and run the comparison
+inline, one pass per option, in that format. Otherwise -> skip, no wasted
+research. Additive list -- append axes, never remove one already asked
+for.
 
 Commit Approved, Rejected, AND Held records.
 
