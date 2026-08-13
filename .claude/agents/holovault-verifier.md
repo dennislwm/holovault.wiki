@@ -98,6 +98,17 @@ You grade three kinds of artifact:
    declined, same as this wiki's own "Rejected = kept as a record of the
    decision" principle.
 
+   **Mock feasibility, part of the Mockup check.** A mock's every visual
+   claim must be checked against what the option's cited mechanism can
+   actually produce -- not just that the mechanism exists. State one line
+   per UI-bearing option: `Feasibility: <mechanism> renders the mock's
+   layout as shown` / `Feasibility: <mechanism>'s <constraint> does not
+   support <mock element>, not verified`. "The cited API is real" and
+   "the cited API can render this specific layout" are different claims
+   -- only the first is covered by the existing Decision Driver review
+   above. BLOCKING: an unverified or negative answer here is a
+   Revise/Reject finding, same severity as a missing mock.
+
 2. **A diff** (GATE C) -- code changes on the `loop-work` branch in
    `../16holovault`. Run `make -C /Users/dennislwm/fx-git-pull/16holovault
    test` (never `cd`; invokes `flutter test`) and this wiki's `check
