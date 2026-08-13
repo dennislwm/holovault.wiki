@@ -55,6 +55,15 @@ observe. Demand instead comes from a comparable, actively-evolving sibling
 project working the exact same problem domain (TCG CSV/JSON import and
 browsing): `../13pyholofoil.wiki`.
 
+**UI/UX reference, checked when the candidate touches UI.** When a
+candidate names a new or changed widget, screen, or layout (the same
+test this wiki's own Mockup check already uses), also check the Shiny
+app (https://getshiny.io) and reference/shiny/ -- see
+agents/holovault-lesson-discovery.md section d for the full mechanism.
+Missing/no relevant material for this specific screen -- not a
+blocker, proceed without it; this is a supplementary source, never
+required.
+
 **Ad-hoc inbox, checked first.** Before reading anything else, check
 `.claude/loop-inbox.md`. Missing or empty -- fall through to PRIMARY below,
 same as normal. This is a human drop box for an ephemeral idea, instruction,

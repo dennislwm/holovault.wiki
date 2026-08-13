@@ -91,7 +91,22 @@ that as the candidate. Do NOT pre-filter for whether the problem is real --
 GATE A's rubric is ponytail and that judgement is its rung 1. A blip GATE A
 rejects is retired permanently by the Rejected record, so the radar drains.
 
-## d. Eligibility gate, then return
+## d. UI/UX reference: Shiny app
+
+If the candidate names a new or changed widget, screen, or layout,
+check the Shiny app (https://getshiny.io) -- source of the
+ShinyExport format holovault already imports, so its own UI is real
+prior art. A TCG collection tracker (card scanner, TCGPlayer/
+PriceCharting pricing, filters, centering tool, price alerts); its
+App Store listing (https://apps.apple.com/us/app/tcg-card-scanner-
+shiny/id6593663349) adds further feature description. Both are
+text-only -- no fetchable screenshot exists through them. For actual
+pixel-level layout, check reference/shiny/ (this wiki) for a
+human-saved screenshot. Cite whatever you find by URL or file path in
+the EVIDENCE block; state plainly if nothing turned up, this source
+is supplementary, never a blocker.
+
+## e. Eligibility gate, then return
 
 Apply once: does the candidate overlap the problem space of an existing
 holovault ADR (same problem space with more surface is a REQ, not a new
@@ -112,7 +127,7 @@ them -- widen scrutiny of whether the reframed problem is genuinely still
 open for holovault, rather than treating a pyholofoil precedent as
 automatic evidence it applies unchanged.
 
-## e. Category-tier gate
+## f. Category-tier gate
 
 Every CANDIDATE must be a category-tier gap on Flutter, not a same-tier
 one -- a same-tier gap (one obvious missing feature, no real alternative
