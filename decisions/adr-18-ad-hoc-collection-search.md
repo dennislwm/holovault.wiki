@@ -60,6 +60,13 @@ screen, not ad hoc criteria).
   `dateAdded`, etc.) are the real fields either option's criteria would
   reference -- both options operate on the same already-typed schema, no
   migration needed either way.
+* https://pub.dev/documentation/local_query_filter/latest/ -- verified via
+  fetch: `local_query_filter`'s `QueryFilter` class accepts a `searchTerm`
+  string plus a `searchFieldsExtractor` function ("returns a list of field
+  values to search within," e.g. `(p) => [p.name]`) -- a real, documented,
+  case-insensitive multi-field free-text mode, not a per-clause field
+  selection. Confirms Option 2 can offer free-text search genuinely
+  parallel to Option 1's, not just structured clauses.
 * SQLite's comparison operators (`>`, `<`, `>=`, `<=`, `=`/`==`, `!=`/`<>`)
   and `LIKE` are core SQL syntax, not a drift-specific feature -- confirmed
   against [SQLite's own expression grammar](https://www.sqlite.org/lang_expr.html)
@@ -117,12 +124,30 @@ screen, not ad hoc criteria).
   covering both plain-name search and precise field comparisons.
 * Option 2: structured filter builder, `local_query_filter` -- same
   placement as Option 1 (below the Collection Distribution card, above
-  the item list); addable/removable clause rows (field + operator + value, each a dropdown/chip),
-  composed at runtime via `local_query_filter`'s typed constraint
-  composition over the already-loaded `List<CollectionItem>`. No syntax to
-  learn or parse, but a new dependency with thin real-world adoption (18
-  weekly downloads) and more UI surface to build (per-clause dropdowns,
-  add/remove rows) than a single search field.
+  the item list); two input shapes, both composed at runtime via
+  `local_query_filter`'s typed constraint composition over the
+  already-loaded `List<CollectionItem>`, zero new UI-only surface beyond
+  the widgets below:
+  - **Add clause (sequential picker)**: tapping "+ Add clause" first shows
+    a field dropdown (`Value`, `Paid`, `Quantity`, `Days held`, `Rarity`,
+    `Grade type`, `Set name`); picking a field reveals an operator
+    dropdown scoped to that field's type (numeric/date fields:
+    `>` `<` `>=` `<=` `=` `!=`; text fields: `=` `!=`) -- shown only
+    after the field, so no invalid field/operator combination (e.g. `>`
+    on a text field) can ever be selected; picking an operator reveals
+    the value input last (a number field for numeric/date, a dropdown of
+    real distinct values for text fields). Three sequential steps, not
+    three simultaneous dropdowns.
+  - **Free-text search**: a plain search input at the top of the builder
+    (above any clause rows), wired to `QueryFilter`'s own `searchTerm` +
+    `searchFieldsExtractor` (`(item) => [item.name, item.setName]`) --
+    genuinely parallel to Option 1's free-text fallback, verified against
+    `local_query_filter`'s real documented API (see Decision Drivers), not
+    a per-clause field selection.
+  New dependency with thin real-world adoption (18 weekly downloads,
+  unverified this pass) and more UI surface to build (sequential
+  field/operator/value pickers, add/remove rows, a separate search input)
+  than Option 1's single text field.
 
 ## Decision Outcome
 
