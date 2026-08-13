@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Approved
 date: 2026-08-13
 deciders: dennislwm
 ---
@@ -153,7 +153,8 @@ existing filter mechanism.
 
 ## Decision Outcome
 
-Pending GATE B.
+Option 1 (sortable `DataTable` with an inline bar-length column) --
+Accepted at GATE B by the operator, 2026-08-13.
 
 ### Consequences
 
