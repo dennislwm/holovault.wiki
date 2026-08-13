@@ -161,3 +161,33 @@ Remaining checks (given #1 is already fatal, reported for completeness):
 - Deferred certainty test: not applicable, no Deferred claim in this ADR.
 
 Files reviewed: `/Users/dennislwm/fx-git-pull/16holovault.wiki/decisions/adr-17-collection-composition-breakdown.md`, `/Users/dennislwm/fx-git-pull/16holovault.wiki/Implementation.md`, `/Users/dennislwm/fx-git-pull/16holovault.wiki/mockups/adr-17-option-1-stacked-linearprogress.html`, `/Users/dennislwm/fx-git-pull/16holovault.wiki/mockups/adr-17-option-2-percentindicator-tiles.html`, `/Users/dennislwm/fx-git-pull/16holovault/lib/database/database.dart`, `/Users/dennislwm/fx-git-pull/13pyholofoil/input/ShinyExport-20260808.json`.
+
+## Gate A Findings (re-run, fresh budget)
+
+All citations verify. Both mockups match the corrected three-category derivation (Sealed via `rarity`, Ungraded/Graded via `grade_type`), which now produces a real three-way split (123/64/136 rows across the 323).
+
+Permission prompts: none — all reads/greps/jq calls used already-tracked files and directories covered by this session's operations.
+
+Verdict: **Pass**
+
+Findings:
+
+1. Non-blocking — the correction is verified accurate. `jq '[.[] | .grade_type] | unique' 13pyholofoil/input/ShinyExport-20260808.json` returns `["PSA","Ungraded"]` across all 323 rows (confirmed directly). `lib/screens/collection_list_screen.dart:92` does map raw `row['grade_type']` to the Dart `gradeType` companion field, confirmed by direct read. The prior Reject's `.gradeType` (camelCase) query against raw JSON was indeed a verification error (missing key returns `null`); the corrected `.grade_type` (snake_case) query is the right one against this JSON shape, and this ADR's Decision Drivers now name the raw-JSON field explicitly, closing that gap.
+
+2. Non-blocking — `rarity == 'Sealed'` is confirmed as a real, present value (123 of 323 rows; 22 total distinct rarity values including `"Sealed"`). The three-way derivation (`rarity=='Sealed'` -> Sealed; else `grade_type=='Ungraded'` -> Ungraded; else -> Graded) now produces a genuine non-degenerate split: 123 Sealed, 64 Ungraded, 136 Graded — all three branches fire against real data, unlike the prior Reject's finding that Graded absorbed everything.
+
+3. Anti-Practices: no Dummy alternative (both options are real, verified Dart/Flutter mechanisms — native `LinearProgressIndicator` and the real `percent_indicator` pub.dev package with verified stats). No Sprint-or-rush: two genuine mechanisms, no status-quo option listed as a numbered Considered Option. Title framed as user problem, not implementation. Definition of Done format otherwise satisfied.
+
+4. Mechanism-scope check: not applicable, no class-level generality claim with a hardcoded single-instance trigger.
+
+5. Precedent/reframe check: not a pyholofoil-derived ADR by the ADR's own Notes and Context text — no Dummy-alternative risk from that path.
+
+6. Placement ladder: correctly an ADR — two genuine options with a real trade-off, not a Conventions.md row or Deferred.md entry.
+
+7. Mockup check: `Mockup: Option 1 -- mockups/adr-17-option-1-stacked-linearprogress.html, exists` / `Mockup: Option 2 -- mockups/adr-17-option-2-percentindicator-tiles.html, exists`.
+
+8. Feasibility check: `Feasibility: LinearProgressIndicator renders the mock's layout as shown` / `Feasibility: CircularPercentIndicator renders the mock's layout as shown`.
+
+9. Invariants: none broken (checked against `Implementation.md`'s five current invariants — none concern category/composition derivation, and this ADR proposes no new persistence or filter-selection mechanism).
+
+10. Deferred certainty test: not applicable, no Deferred claim in this ADR.
