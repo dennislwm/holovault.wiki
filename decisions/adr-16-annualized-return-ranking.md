@@ -97,11 +97,28 @@ existing filter mechanism.
 * https://api.flutter.dev/flutter/material/DataTable-class.html --
   verified via fetch: native `DataTable` supports `sortColumnIndex`/
   `sortAscending` for column-sorted ranking. Zero new dependency.
+* `/opt/homebrew/share/flutter/packages/flutter/lib/src/material/data_table.dart:321`
+  -- `DataCell.child` is a plain `Widget`, verified directly against the
+  installed Flutter SDK source, not asserted from familiarity. A cell can
+  hold any layout (e.g. a small proportional-width bar next to its
+  percent text) with no fixed-slot constraint -- unlike an axis-tick
+  title widget (see the `fl_chart` finding below), a `DataCell` imposes
+  no shared per-tick space budget shared across rows.
 * https://pub.dev/documentation/fl_chart/latest/fl_chart/BarChartData-class.html
   -- verified via fetch: `BarChartData` supports `rotationQuarterTurns`
   (horizontal bar orientation) for a leaderboard-style visual ranking.
   `fl_chart` is already an installed dependency (ADR-12) -- no new
-  package.
+  package. Feasibility caveat, discovered during a since-reverted
+  implementation attempt: `fl_chart`'s per-item content is limited to its
+  axis-tick title-widget API (`SideTitles.getTitlesWidget`), a single
+  fixed-width slot shared across every bar -- real enough to hold a short
+  item name, not a multi-line paid/value/days sub-block without
+  colliding with neighboring bars at realistic item counts. This ADR's
+  original Option 2 assumed a sub-label was "the same handful of `Text`
+  widgets Option 1 already uses" -- that assumption did not hold once
+  checked against the API's real per-tick space, corrected here per this
+  wiki's GATE A mock-feasibility rule (added after this ADR's first
+  Accept/revert cycle).
 * Note, not a defect: pyholofoil's saved queries guard against
   TEXT-typed `paid_per_unit`/`value_per_unit` (`!= ''`/`!= 'Unavailable'`
   checks) because its `products` table stores those as TEXT. Holovault's
@@ -112,24 +129,27 @@ existing filter mechanism.
 
 ## Considered Options
 
-* Option 1: sortable ranked `DataTable` -- native Flutter widget
-  (`sortColumnIndex`/`sortAscending`), zero new dependency. Rows show
-  product name, set, paid/value per unit, days held, and annualized return
-  %, sorted descending by default with tap-to-resort on any column.
-  Familiar, information-dense, but a wide table compresses awkwardly on a
-  narrow phone screen -- some columns would need truncation or horizontal
-  scroll.
+* Option 1: sortable ranked `DataTable` with an inline bar-length column
+  -- native Flutter widget (`sortColumnIndex`/`sortAscending`), zero new
+  dependency. Rows show product name, set, paid/value per unit, days
+  held, and a "Return" column combining a proportional-width bar with its
+  percent text in one `DataCell` (verified: `DataCell.child` is a plain
+  `Widget`, no fixed-slot constraint), sorted descending by default with
+  tap-to-resort on any column. Gets the bar-length "at a glance" ranking
+  Option 2 was chasing AND every number inline, since a table cell has no
+  per-tick space budget to collide against. Familiar, information-dense,
+  but a wide table compresses awkwardly on a narrow phone screen -- some
+  columns would need truncation or horizontal scroll.
 * Option 2: `fl_chart` horizontal `BarChartData` leaderboard -- reuses the
   dependency ADR-12 already installed, no new package. Each bar represents
   one item, length proportional to annualized return %, ranked top to
-  bottom, with a small monospace sub-line under each bar showing
-  paid/value/days -- inline like Option 1's columns, just stacked rather
-  than columnar (cheap to add: `fl_chart`'s own `BarTouchData` was the
-  alternative tap-to-reveal path, but a static sub-label is the same
-  handful of `Text` widgets Option 1 already uses, so no reason to hide
-  the numbers behind an interaction). Visually scannable at a glance (a
-  real "top movers" pattern), but shows fewer items per screen than a
-  table since each entry now takes two lines instead of one.
+  bottom. Visually scannable at a glance (a real "top movers" pattern),
+  but paid/value/days can't be shown inline per bar -- `fl_chart`'s
+  per-item content is limited to a single fixed-width axis-tick slot
+  shared across every bar (see the Decision Drivers feasibility note),
+  enough for a short item name, not a multi-line sub-block. Those numbers
+  would need a separate list below the chart, or a tap-to-reveal tooltip
+  (`BarTouchData`, real but hides the numbers behind an interaction).
 
 ## Decision Outcome
 
@@ -139,18 +159,20 @@ Pending GATE B.
 
 * Good (Option 1), because a table surfaces every number (paid, value,
   days, %) inline with no extra tap, useful when comparing many items at
-  once, and a phone-width `DataTable` with horizontal scroll is a common,
-  well-understood pattern.
+  once, and the added bar column gives the same bar-length "at a glance"
+  read Option 2 offers -- a `DataCell` has no per-tick space constraint,
+  so this option doesn't have to trade one for the other.
 * Good (Option 2), because a bar-length ranking is scannable at a glance
   the way a real "top movers" list is, and reuses `fl_chart` -- no new
   dependency, matching this wiki's native/already-installed-first Design
   consultations rule as closely as Option 1 does.
-* Bad (Option 1), because a 6-column table on a narrow phone forces either
-  truncated labels or horizontal scrolling, a worse first-glance read than
-  a ranked bar list.
-* Bad (Option 2), because each item now takes two lines (bar + sub-label)
-  instead of a table's one row, so fewer items fit on screen without
-  scrolling than Option 1's table at the same height.
+* Bad (Option 1), because a 7-column table on a narrow phone forces either
+  truncated labels or horizontal scrolling.
+* Bad (Option 2), because paid/value/days can't be shown inline per bar
+  at all (not just "two lines instead of one" -- a real API-space limit,
+  see Decision Drivers), only a name -- the numbers need a separate list
+  below the chart or a tap-hidden tooltip, either way a materially weaker
+  read than Option 1's single-glance rows.
 * Neutral, because both options are additive to the existing `ValueTrendScreen`
   filter mechanism and the ADR-15 tab shell -- neither forecloses the
   other; a future ADR could add the second as a view-mode toggle on the

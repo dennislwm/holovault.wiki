@@ -238,6 +238,17 @@
   }
   td.pct { color: var(--accent); font-weight: 700; }
 
+  .return-cell { display: flex; align-items: center; gap: 5px; }
+  .return-cell .mini-track {
+    width: 32px;
+    height: 6px;
+    background: var(--accent-soft);
+    border-radius: 3px;
+    overflow: hidden;
+    flex: none;
+  }
+  .return-cell .mini-fill { height: 100%; background: var(--accent); border-radius: 3px 0 0 3px; }
+
   .bottomnav {
     display: flex;
     border-top: 1px solid var(--line);
@@ -290,7 +301,7 @@
 
 <div class="page">
   <p class="eyebrow">ADR-16 &middot; Option 1</p>
-  <h1>Sortable ranked DataTable</h1>
+  <h1>Sortable ranked DataTable + bar column</h1>
 
   <div class="phone">
     <div class="screen">
@@ -321,48 +332,73 @@
           <table>
             <thead>
               <tr>
-                <th class="sorted">Item <span class="arrow">&#9660;</span></th>
+                <th>Item</th>
+                <th class="sorted">Return <span class="arrow">&#9660;</span></th>
                 <th>Paid</th>
                 <th>Value</th>
                 <th>Days</th>
-                <th>Return</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td class="name">Reshiram ex</td>
+                <td class="num pct">
+                  <div class="return-cell">
+                    <div class="mini-track"><div class="mini-fill" style="width:100%"></div></div>
+                    18828%
+                  </div>
+                </td>
                 <td class="num">33.00</td>
                 <td class="num">783.35</td>
                 <td class="num">220</td>
-                <td class="num pct">18828%</td>
               </tr>
               <tr>
                 <td class="name">Rocket's Mewtwo ex</td>
+                <td class="num pct">
+                  <div class="return-cell">
+                    <div class="mini-track"><div class="mini-fill" style="width:27%"></div></div>
+                    5176%
+                  </div>
+                </td>
                 <td class="num">111.60</td>
                 <td class="num">1472.00</td>
                 <td class="num">237</td>
-                <td class="num pct">5176%</td>
               </tr>
               <tr>
                 <td class="name">Pikachu</td>
+                <td class="num pct">
+                  <div class="return-cell">
+                    <div class="mini-track"><div class="mini-fill" style="width:17%"></div></div>
+                    3145%
+                  </div>
+                </td>
                 <td class="num">33.00</td>
                 <td class="num">888.04</td>
                 <td class="num">345</td>
-                <td class="num pct">3145%</td>
               </tr>
               <tr>
                 <td class="name">Sylveon ex</td>
+                <td class="num pct">
+                  <div class="return-cell">
+                    <div class="mini-track"><div class="mini-fill" style="width:4%"></div></div>
+                    819%
+                  </div>
+                </td>
                 <td class="num">33.00</td>
                 <td class="num">274.39</td>
                 <td class="num">348</td>
-                <td class="num pct">819%</td>
               </tr>
               <tr>
                 <td class="name">Charizard ex</td>
+                <td class="num pct">
+                  <div class="return-cell">
+                    <div class="mini-track"><div class="mini-fill" style="width:3%"></div></div>
+                    493%
+                  </div>
+                </td>
                 <td class="num">33.00</td>
                 <td class="num">177.92</td>
                 <td class="num">345</td>
-                <td class="num pct">493%</td>
               </tr>
             </tbody>
           </table>
@@ -380,6 +416,7 @@
     <li>Native <code>DataTable</code> with <code>sortColumnIndex</code>/<code>sortAscending</code> -- tapping any column header re-sorts (Return descending is the default). Zero new dependency.</li>
     <li>Reuses <code>ValueTrendScreen</code>'s existing Set/Rarity/Grade type dropdowns + Exclude sealed chip (ADR-12) above the table, replacing pyholofoil's three hardcoded category queries with one filterable screen.</li>
     <li>The four pyholofoil bind params use three different widget types, matched to their shape: <code>TextField</code> (min paid/max value, numeric keyboard, recomputes on submit) &middot; <code>Slider</code> (min days, recomputes on release) &middot; <code>Stepper</code> (limit, recomputes on each tap) -- all persisted the same way as the filter dropdowns (ADR-12's <code>_saveFilter</code>/<code>_loadPersistedFilter</code>).</li>
-    <li>Every number (paid, value, days held, return %) is visible inline, no extra tap -- but a 5-column table on a narrow phone needs horizontal scroll once item names run long.</li>
+    <li>The Return column combines a proportional-width bar with its percent text in one cell (<code>DataCell.child</code> is a plain <code>Widget</code>, no fixed-slot constraint) -- gets bar-length "at a glance" ranking AND every number (paid, value, days, return %) inline, no extra tap, no separate list needed below.</li>
+    <li>A 5-column table on a narrow phone needs horizontal scroll once item names run long -- the one real cost, unchanged from the original Option 1 draft.</li>
   </ul>
 </div>
