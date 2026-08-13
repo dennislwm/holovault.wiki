@@ -247,7 +247,7 @@
           <span class="icon">&#128269;</span>
           <span class="placeholder-text">value&gt;100 rarity:Sealed<span class="cursor"></span></span>
         </div>
-        <p class="hint">Try <code>value&gt;100</code>, <code>rarity:Sealed</code>, <code>days&gt;90</code></p>
+        <p class="hint">Try <code>value&gt;100</code>, <code>rarity!=Sealed</code>, <code>quantity&lt;=2</code>, or just <code>Charizard</code></p>
         <p class="result-count">4 matching items</p>
         <div class="result-row">
           <div><div class="rname">Booster Box</div><div class="rmeta">Sealed &middot; $783.35</div></div>
@@ -271,7 +271,7 @@
   </div>
 
   <ul class="callouts">
-    <li>One <code>TextField</code> above the item list, typed field:operator:value clauses (<code>value&gt;100</code>, <code>rarity:Sealed</code>) parsed into a WHERE clause, executed via drift's <code>customSelect</code> -- an already-installed dependency, no new package.</li>
+    <li>One <code>TextField</code> above the item list. Structured clauses (numeric/date fields: <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code> <code>=</code> <code>!=</code>; text fields: <code>=</code>/<code>:</code> <code>!=</code>) or plain text with no field prefix, which falls back to a <code>name LIKE '%...%'</code> substring match -- both parsed into one WHERE clause, executed via drift's <code>customSelect</code>, an already-installed dependency, no new package.</li>
     <li>Matches Shiny's own reference precedent: a dedicated "search" control distinct from sort/filter (`reference/shiny/collection-list.md`).</li>
     <li>A mini query language needs its own parser and syntax hint text -- more code to own than a structured builder, but a single familiar text-input pattern.</li>
     <li>Runs against the local SQLite file directly -- no in-memory duplication of the collection needed.</li>

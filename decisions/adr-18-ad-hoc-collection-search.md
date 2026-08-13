@@ -60,17 +60,46 @@ screen, not ad hoc criteria).
   `dateAdded`, etc.) are the real fields either option's criteria would
   reference -- both options operate on the same already-typed schema, no
   migration needed either way.
+* SQLite's comparison operators (`>`, `<`, `>=`, `<=`, `=`/`==`, `!=`/`<>`)
+  and `LIKE` are core SQL syntax, not a drift-specific feature -- confirmed
+  against [SQLite's own expression grammar](https://www.sqlite.org/lang_expr.html)
+  (`comparisonOperator` and `LIKE` are both listed as standard expression
+  operators). `customSelect` (already verified above) accepts any raw SQL
+  string with bound `Variable`s for values -- the operator itself is
+  emitted into the SQL string, only the right-hand value is parameter-bound,
+  so every operator and the `LIKE`-based free-text fallback are both
+  directly expressible through the same already-verified `customSelect`
+  mechanism, not a separate or unverified capability.
 
 ## Considered Options
 
 * Option 1: free-text search bar, drift `customSelect` -- one `TextField`
-  above the item list; typed `field:operator:value` clauses (e.g.
-  `value>100`, `rarity:Sealed`) parsed into a WHERE clause and executed via
-  `customSelect` directly against the local SQLite file. Zero new
-  dependency. Matches the Shiny reference's own "search" control. Needs a
-  small parser and syntax-hint text for the mini query language -- more
-  code to own than a structured builder, but a single familiar
-  text-input interaction.
+  above the item list; two input shapes, both parsed into one WHERE clause
+  and executed via `customSelect` directly against the local SQLite file,
+  zero new dependency:
+  - **Structured clause** (`field operator value`, no separator token
+    needed since SQL comparison operators are self-delimiting): numeric/
+    date fields (`valueTotal`, `valuePerUnit`, `paidTotal`, `paidPerUnit`,
+    `quantity`, `dateAdded`) accept `>`, `<`, `>=`, `<=`, `=`, `!=`; text
+    fields (`rarity`, `gradeType`, `setName`, `name`) accept `=` (also
+    written `:`) and `!=` -- e.g. `value>100`, `quantity<=2`,
+    `rarity!=Sealed`. Every operator maps directly to standard SQL
+    comparison syntax, verified against
+    [drift's parameterized query docs](https://drift.simonbinder.eu/sql_api/custom_queries)
+    (`customSelect` accepts a raw SQL string plus bound `Variable`s -- any
+    operator valid in a SQLite WHERE clause is valid here, since the
+    operator is emitted into the SQL string verbatim while only the value
+    is parameter-bound).
+  - **Free-text fallback**: input matching neither a recognized field name
+    nor an operator character falls back to
+    `name LIKE '%<input>%'` (parameter-bound) -- e.g. typing `Charizard`
+    finds every item whose name contains it, no field prefix needed. One
+    additional `if` branch in the same parser, no new widget, no new
+    dependency.
+  Needs a small parser (structured-clause detection, operator-to-SQL
+  mapping, free-text fallback) and syntax-hint text -- more code to own
+  than a structured builder, but a single familiar text-input interaction
+  covering both plain-name search and precise field comparisons.
 * Option 2: structured filter builder, `local_query_filter` -- addable/
   removable clause rows (field + operator + value, each a dropdown/chip),
   composed at runtime via `local_query_filter`'s typed constraint
