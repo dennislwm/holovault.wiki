@@ -31,6 +31,8 @@
       "Bash(gh search *)",
       "Bash(md5 -q *)",
       "Bash(xcrun simctl list *)",
+      "Bash(jq *)",
+      "Bash(sips -g *)",
       "WebFetch(domain:github.com)",
       "WebFetch(domain:raw.githubusercontent.com)",
       "WebFetch(domain:pub.dev)",
