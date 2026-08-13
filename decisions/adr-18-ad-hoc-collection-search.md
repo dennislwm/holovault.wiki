@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Approved
 date: 2026-08-13
 deciders: dennislwm
 ---
@@ -163,7 +163,8 @@ screen, not ad hoc criteria).
 
 ## Decision Outcome
 
-Pending GATE B.
+Option 2 (structured filter builder + free-text search, `local_query_filter`)
+-- Accepted at GATE B by the operator, 2026-08-13.
 
 ### Consequences
 
