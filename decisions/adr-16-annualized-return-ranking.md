@@ -92,9 +92,14 @@ existing filter mechanism.
 * Option 2: `fl_chart` horizontal `BarChartData` leaderboard -- reuses the
   dependency ADR-12 already installed, no new package. Each bar represents
   one item, length proportional to annualized return %, ranked top to
-  bottom. Visually scannable at a glance (a real "top movers" pattern),
-  but shows fewer items per screen than a table and needs a tap/tooltip to
-  reveal the underlying paid/value/days numbers a table shows inline.
+  bottom, with a small monospace sub-line under each bar showing
+  paid/value/days -- inline like Option 1's columns, just stacked rather
+  than columnar (cheap to add: `fl_chart`'s own `BarTouchData` was the
+  alternative tap-to-reveal path, but a static sub-label is the same
+  handful of `Text` widgets Option 1 already uses, so no reason to hide
+  the numbers behind an interaction). Visually scannable at a glance (a
+  real "top movers" pattern), but shows fewer items per screen than a
+  table since each entry now takes two lines instead of one.
 
 ## Decision Outcome
 
@@ -113,9 +118,9 @@ Pending GATE B.
 * Bad (Option 1), because a 6-column table on a narrow phone forces either
   truncated labels or horizontal scrolling, a worse first-glance read than
   a ranked bar list.
-* Bad (Option 2), because the underlying paid/value/days numbers are
-  hidden behind a tap/tooltip, requiring an extra interaction a table
-  shows for free.
+* Bad (Option 2), because each item now takes two lines (bar + sub-label)
+  instead of a table's one row, so fewer items fit on screen without
+  scrolling than Option 1's table at the same height.
 * Neutral, because both options are additive to the existing `ValueTrendScreen`
   filter mechanism and the ADR-15 tab shell -- neither forecloses the
   other; a future ADR could add the second as a view-mode toggle on the

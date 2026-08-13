@@ -142,6 +142,12 @@
     font-weight: 600;
   }
 
+  .bar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
   .bar-row {
     display: flex;
     align-items: center;
@@ -155,6 +161,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .bar-sub {
+    margin-left: 92px;
+    font-size: 0.58rem;
+    color: var(--text-mute);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
   }
 
   .bar-track {
@@ -248,25 +262,40 @@
           <span class="dropdown">Rarity: All</span>
           <span class="dropdown">Grade: All</span>
         </div>
-        <div class="bar-row">
-          <div class="bar-label">Reshiram ex</div>
-          <div class="bar-track"><div class="bar-fill" style="width:100%"><span>18828%</span></div></div>
+        <div class="bar-item">
+          <div class="bar-row">
+            <div class="bar-label">Reshiram ex</div>
+            <div class="bar-track"><div class="bar-fill" style="width:100%"><span>18828%</span></div></div>
+          </div>
+          <div class="bar-sub">33.00 &rarr; 783.35 &middot; 220d</div>
         </div>
-        <div class="bar-row">
-          <div class="bar-label">Rocket's Mewtwo</div>
-          <div class="bar-track"><div class="bar-fill" style="width:55%"><span>5176%</span></div></div>
+        <div class="bar-item">
+          <div class="bar-row">
+            <div class="bar-label">Rocket's Mewtwo</div>
+            <div class="bar-track"><div class="bar-fill" style="width:55%"><span>5176%</span></div></div>
+          </div>
+          <div class="bar-sub">111.60 &rarr; 1472.00 &middot; 237d</div>
         </div>
-        <div class="bar-row">
-          <div class="bar-label">Pikachu</div>
-          <div class="bar-track"><div class="bar-fill" style="width:38%"><span>3145%</span></div></div>
+        <div class="bar-item">
+          <div class="bar-row">
+            <div class="bar-label">Pikachu</div>
+            <div class="bar-track"><div class="bar-fill" style="width:38%"><span>3145%</span></div></div>
+          </div>
+          <div class="bar-sub">33.00 &rarr; 888.04 &middot; 345d</div>
         </div>
-        <div class="bar-row">
-          <div class="bar-label">Sylveon ex</div>
-          <div class="bar-track"><div class="bar-fill" style="width:18%"><span>819%</span></div></div>
+        <div class="bar-item">
+          <div class="bar-row">
+            <div class="bar-label">Sylveon ex</div>
+            <div class="bar-track"><div class="bar-fill" style="width:18%"><span>819%</span></div></div>
+          </div>
+          <div class="bar-sub">33.00 &rarr; 274.39 &middot; 348d</div>
         </div>
-        <div class="bar-row">
-          <div class="bar-label">Charizard ex</div>
-          <div class="bar-track"><div class="bar-fill" style="width:12%"><span>493%</span></div></div>
+        <div class="bar-item">
+          <div class="bar-row">
+            <div class="bar-label">Charizard ex</div>
+            <div class="bar-track"><div class="bar-fill" style="width:12%"><span>493%</span></div></div>
+          </div>
+          <div class="bar-sub">33.00 &rarr; 177.92 &middot; 345d</div>
         </div>
       </div>
       <div class="bottomnav">
@@ -280,6 +309,6 @@
   <ul class="callouts">
     <li><code>fl_chart</code>'s <code>BarChartData</code> with <code>rotationQuarterTurns</code> for horizontal bars, length proportional to annualized return % -- already an installed dependency (ADR-12), no new package.</li>
     <li>Reuses the same Set/Rarity/Grade type/Exclude sealed filter row as Option 1 -- the difference is presentation only, not the filtering mechanism.</li>
-    <li>Scannable at a glance, a real "top movers" pattern -- but paid/value/days aren't shown inline, a tap/tooltip would be needed to see the underlying numbers a table shows for free.</li>
+    <li>Scannable at a glance, a real "top movers" pattern -- paid/value/days now render as a small monospace sub-line under each bar, so the numbers Option 1's table shows in columns are still visible here, just stacked rather than columnar.</li>
   </ul>
 </div>
