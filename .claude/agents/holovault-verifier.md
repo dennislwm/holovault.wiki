@@ -78,6 +78,12 @@ You grade three kinds of artifact:
      runtime-derived state or hardcoded to the one instance already in
      evidence. Skip this specific sub-check when the title names one
      specific instance with no generality claim.
+   - Status quo/no-op does not count toward the >=2 minimum, and must not
+     appear as a numbered Considered Option (CLAUDE.md's ADR format).
+     BLOCKING: a record with only one genuine mechanism plus a listed
+     status-quo option is a Revise/Reject finding under "Sprint or rush"
+     above, not a Pass -- status quo's deficiency belongs in Context and
+     Problem Statement, never as a padded second option.
 
    **Mockup check, after every other check.** For EACH considered option
    that introduces new or changed UI (names a widget, screen, or layout
