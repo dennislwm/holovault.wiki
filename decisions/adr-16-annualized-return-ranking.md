@@ -38,6 +38,11 @@ existing filter mechanism.
 * `13pyholofoil/data/products.db`'s `saved_queries` table, read via
   `sqlite3` -- three real queries confirmed verbatim, one CAGR formula,
   four bind params each (`:min_paid`, `:max_value`, `:min_days`, `:limit`).
+  Both options below expose these as tap-to-edit fields on screen,
+  persisted the same way `ValueTrendScreen` already persists its filter
+  selections (`shared_preferences`, ADR-12's `_saveFilter`/
+  `_loadPersistedFilter`) -- no new persistence mechanism, same file
+  pattern extended to four more keys.
 * `13pyholofoil/data/products.db` -- ran the CAGR query directly: top
   result is a 14-day hold showing a 14,901,897,175% annualized return
   (`Slowpoke & Psyduck-GX`, verified, not invented) -- the raw CAGR formula

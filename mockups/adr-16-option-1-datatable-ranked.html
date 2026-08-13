@@ -142,6 +142,32 @@
     font-weight: 600;
   }
 
+  .param-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .param-field {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 3px 7px;
+    min-width: 58px;
+  }
+
+  .param-field .param-label {
+    font-size: 0.52rem;
+    color: var(--text-mute);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .param-field .param-value {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+
   .table-scroll { overflow-x: auto; }
 
   table {
@@ -243,6 +269,12 @@
           <span class="dropdown">Rarity: All</span>
           <span class="dropdown">Grade: All</span>
         </div>
+        <div class="param-row">
+          <div class="param-field"><span class="param-label">Min paid</span><span class="param-value">0</span></div>
+          <div class="param-field"><span class="param-label">Max value</span><span class="param-value">&#8734;</span></div>
+          <div class="param-field"><span class="param-label">Min days</span><span class="param-value">90</span></div>
+          <div class="param-field"><span class="param-label">Limit</span><span class="param-value">10</span></div>
+        </div>
         <div class="table-scroll">
           <table>
             <thead>
@@ -305,6 +337,7 @@
   <ul class="callouts">
     <li>Native <code>DataTable</code> with <code>sortColumnIndex</code>/<code>sortAscending</code> -- tapping any column header re-sorts (Return descending is the default). Zero new dependency.</li>
     <li>Reuses <code>ValueTrendScreen</code>'s existing Set/Rarity/Grade type dropdowns + Exclude sealed chip (ADR-12) above the table, replacing pyholofoil's three hardcoded category queries with one filterable screen.</li>
+    <li>The four pyholofoil bind params (min paid, max value, min days, limit) are tap-to-edit fields below the filter row -- same <code>shared_preferences</code> persistence pattern as the filter dropdowns (ADR-12's <code>_saveFilter</code>/<code>_loadPersistedFilter</code>), so a chosen threshold survives app restart.</li>
     <li>Every number (paid, value, days held, return %) is visible inline, no extra tap -- but a 5-column table on a narrow phone needs horizontal scroll once item names run long.</li>
   </ul>
 </div>

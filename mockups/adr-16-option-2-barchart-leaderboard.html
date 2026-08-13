@@ -142,6 +142,32 @@
     font-weight: 600;
   }
 
+  .param-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .param-field {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 3px 7px;
+    min-width: 58px;
+  }
+
+  .param-field .param-label {
+    font-size: 0.52rem;
+    color: var(--text-mute);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .param-field .param-value {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+
   .bar-item {
     display: flex;
     flex-direction: column;
@@ -262,6 +288,12 @@
           <span class="dropdown">Rarity: All</span>
           <span class="dropdown">Grade: All</span>
         </div>
+        <div class="param-row">
+          <div class="param-field"><span class="param-label">Min paid</span><span class="param-value">0</span></div>
+          <div class="param-field"><span class="param-label">Max value</span><span class="param-value">&#8734;</span></div>
+          <div class="param-field"><span class="param-label">Min days</span><span class="param-value">90</span></div>
+          <div class="param-field"><span class="param-label">Limit</span><span class="param-value">5</span></div>
+        </div>
         <div class="bar-item">
           <div class="bar-row">
             <div class="bar-label">Reshiram ex</div>
@@ -309,6 +341,7 @@
   <ul class="callouts">
     <li><code>fl_chart</code>'s <code>BarChartData</code> with <code>rotationQuarterTurns</code> for horizontal bars, length proportional to annualized return % -- already an installed dependency (ADR-12), no new package.</li>
     <li>Reuses the same Set/Rarity/Grade type/Exclude sealed filter row as Option 1 -- the difference is presentation only, not the filtering mechanism.</li>
+    <li>The four pyholofoil bind params (min paid, max value, min days, limit) are tap-to-edit fields below the filter row, same as Option 1 -- same <code>shared_preferences</code> persistence pattern as the filter dropdowns.</li>
     <li>Scannable at a glance, a real "top movers" pattern -- paid/value/days now render as a small monospace sub-line under each bar, so the numbers Option 1's table shows in columns are still visible here, just stacked rather than columnar.</li>
   </ul>
 </div>
