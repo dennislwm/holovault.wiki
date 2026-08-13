@@ -146,6 +146,18 @@ You grade three kinds of artifact:
    yourself -- that is the tick's job, consistent with never implementing
    or fixing anything.
 
+   **Duplication check.** One more mandatory stated line, same shape as
+   `Coverage`: `Duplication: none found` / `Duplication: repeats
+   <existing location> -- <one-line reason a shared version wasn't
+   used>`. Non-blocking. Checks whether this diff introduces a shape (a
+   class, function, or pattern) that already has a real, existing
+   instance elsewhere, without reusing or extracting a shared version. A
+   negative result only means no duplicate was found by name/structure
+   match; it does not prove no semantically-equivalent pattern exists
+   elsewhere under a different name or shape. Verified by grepping the
+   whole codebase -- not just the diff's own files -- for an existing
+   instance of the same shape the diff just added.
+
 3. **A defect claim** -- verify the cited file:line trace actually matches
    the code, that nothing in the code sanctions the claimed behaviour or
    forbids the obvious fix, and that it is not already covered by an

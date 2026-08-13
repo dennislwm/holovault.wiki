@@ -390,6 +390,14 @@ gap the same way a defect claim would be verified. Also PRINT the new
 REQ's number and one-line description at tick end, same as the
 Invariants check's own new-invariant print.
 
+**Duplication check.** One more mandatory stated line, same shape as
+`Coverage`: `Duplication: none found` / `Duplication: repeats <location>
+-- <reason>`. Non-blocking. Flags a diff that repeats a shape already
+implemented anywhere else in the codebase instead of reusing/extracting
+it -- search scope is the whole repository, not just the diff -- see
+`agents/holovault-verifier.md` for the full grep-verification
+requirement and its stated limits.
+
 ## 7. Fix a defect
 
 Reached only from dispatch (b). Apply the DECISION TEST first: if a second
