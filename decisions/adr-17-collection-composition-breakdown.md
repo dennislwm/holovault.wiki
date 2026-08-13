@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Approved
 date: 2026-08-13
 deciders: dennislwm
 ---
@@ -99,7 +99,8 @@ line and a proportional bar underneath.
 
 ## Decision Outcome
 
-Pending GATE B.
+Option 1 (stacked rows, native `LinearProgressIndicator`) -- Accepted at
+GATE B by the operator, 2026-08-13.
 
 ### Consequences
 
