@@ -168,6 +168,40 @@
     font-weight: 700;
   }
 
+  .param-field.text .param-value { border-bottom: 1px solid var(--accent); }
+
+  .param-field.slider { min-width: 78px; }
+  .param-field .slider-track {
+    width: 100%;
+    height: 3px;
+    background: var(--line);
+    border-radius: 2px;
+    margin-top: 3px;
+    position: relative;
+  }
+  .param-field .slider-thumb {
+    position: absolute;
+    top: -3.5px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .param-field.stepper { flex-direction: row; align-items: center; gap: 4px; }
+  .param-field.stepper .step-btn {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.6rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .table-scroll { overflow-x: auto; }
 
   table {
@@ -270,10 +304,18 @@
           <span class="dropdown">Grade: All</span>
         </div>
         <div class="param-row">
-          <div class="param-field"><span class="param-label">Min paid</span><span class="param-value">0</span></div>
-          <div class="param-field"><span class="param-label">Max value</span><span class="param-value">&#8734;</span></div>
-          <div class="param-field"><span class="param-label">Min days</span><span class="param-value">90</span></div>
-          <div class="param-field"><span class="param-label">Limit</span><span class="param-value">10</span></div>
+          <div class="param-field text"><span class="param-label">Min paid</span><span class="param-value">0</span></div>
+          <div class="param-field text"><span class="param-label">Max value</span><span class="param-value">&#8734;</span></div>
+          <div class="param-field slider">
+            <span class="param-label">Min days</span>
+            <span class="param-value">90</span>
+            <div class="slider-track"><div class="slider-thumb" style="left:25%"></div></div>
+          </div>
+          <div class="param-field stepper">
+            <span class="step-btn">&#8722;</span>
+            <div><span class="param-label">Limit</span><span class="param-value">10</span></div>
+            <span class="step-btn">+</span>
+          </div>
         </div>
         <div class="table-scroll">
           <table>
@@ -337,7 +379,7 @@
   <ul class="callouts">
     <li>Native <code>DataTable</code> with <code>sortColumnIndex</code>/<code>sortAscending</code> -- tapping any column header re-sorts (Return descending is the default). Zero new dependency.</li>
     <li>Reuses <code>ValueTrendScreen</code>'s existing Set/Rarity/Grade type dropdowns + Exclude sealed chip (ADR-12) above the table, replacing pyholofoil's three hardcoded category queries with one filterable screen.</li>
-    <li>The four pyholofoil bind params (min paid, max value, min days, limit) are tap-to-edit fields below the filter row -- same <code>shared_preferences</code> persistence pattern as the filter dropdowns (ADR-12's <code>_saveFilter</code>/<code>_loadPersistedFilter</code>), so a chosen threshold survives app restart.</li>
+    <li>The four pyholofoil bind params use three different widget types, matched to their shape: <code>TextField</code> (min paid/max value, numeric keyboard, recomputes on submit) &middot; <code>Slider</code> (min days, recomputes on release) &middot; <code>Stepper</code> (limit, recomputes on each tap) -- all persisted the same way as the filter dropdowns (ADR-12's <code>_saveFilter</code>/<code>_loadPersistedFilter</code>).</li>
     <li>Every number (paid, value, days held, return %) is visible inline, no extra tap -- but a 5-column table on a narrow phone needs horizontal scroll once item names run long.</li>
   </ul>
 </div>

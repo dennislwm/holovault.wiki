@@ -38,11 +38,36 @@ existing filter mechanism.
 * `13pyholofoil/data/products.db`'s `saved_queries` table, read via
   `sqlite3` -- three real queries confirmed verbatim, one CAGR formula,
   four bind params each (`:min_paid`, `:max_value`, `:min_days`, `:limit`).
-  Both options below expose these as tap-to-edit fields on screen,
+  Both options below expose these as numeric input widgets on screen,
   persisted the same way `ValueTrendScreen` already persists its filter
   selections (`shared_preferences`, ADR-12's `_saveFilter`/
   `_loadPersistedFilter`) -- no new persistence mechanism, same file
-  pattern extended to four more keys.
+  pattern extended to four more keys. Widget choice, reactivity, and
+  performance per param -- same for both options, not a per-option
+  tradeoff:
+  - `min_paid`/`max_value` (open-ended currency amounts, need a decimal):
+    `TextField` + `keyboardType: TextInputType.number` +
+    `inputFormatters` restricting to digits/decimal point. Recomputes on
+    `onSubmitted`/`onEditingComplete` (keyboard "Done" or blur), not
+    `onChanged` -- `onChanged` fires per keystroke, so typing "180" would
+    fire on "1" and "18" first, recomputing against wrong intermediate
+    values (or crashing on an empty/partial parse mid-type). Recommended
+    because it is the only path that avoids parsing garbage while the
+    user is still typing, not because per-recompute cost is high.
+  - `min_days` (bounded ~0-365 range): `Slider`, recomputing on
+    `onChangeEnd` (fires once, on release), not `onChanged` (fires
+    continuously per pixel dragged). Recommended because a slider gives a
+    visual sense of position within a known bound, and `onChangeEnd`
+    avoids recomputing on every pixel of drag.
+  - `limit` (small bounded count, e.g. 1-20): `Stepper`/`+`-`-` buttons,
+    recomputing on `onChanged` directly -- each tap is already one
+    discrete, deliberate step, so no debouncing is needed the way
+    continuous drag or per-keystroke typing does.
+  - Performance: CAGR + sort over a personal collection (hundreds of
+    items, not millions) is cheap to recompute on every trigger regardless
+    of widget -- the event-choice reasoning above is about correctness
+    (no garbage-value flicker) and avoiding pointless extra recomputes,
+    not about the recompute itself being expensive.
 * `13pyholofoil/data/products.db` -- ran the CAGR query directly: top
   result is a 14-day hold showing a 14,901,897,175% annualized return
   (`Slowpoke & Psyduck-GX`, verified, not invented) -- the raw CAGR formula
