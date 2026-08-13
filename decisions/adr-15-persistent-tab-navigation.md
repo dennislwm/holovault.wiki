@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Approved
 date: 2026-08-13
 deciders: dennislwm
 ---
@@ -98,7 +98,10 @@ screens relate to each other.
 
 ## Decision Outcome
 
-Pending GATE B.
+Option 1 (`IndexedStack` + `BottomNavigationBar`) -- Accepted at GATE B by
+the operator, 2026-08-13. Option 2 remains available as a future ADR if a
+concrete need for per-tab navigation stacks (a pushed screen surviving a
+tab switch) is evidenced later.
 
 ### Consequences
 
