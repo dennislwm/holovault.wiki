@@ -152,3 +152,9 @@ pair as the standing filter-input mechanism, same tick as GATE B Accept.
 `decisions/adr-12-collection-value-trend-visualization.md`;
 `decisions/adr-16-annualized-return-ranking.md`;
 `decisions/adr-18-ad-hoc-collection-search.md`.
+
+Option 1 mockup: [`mockups/adr-19-option-1-full-replacement.html`](../mockups/adr-19-option-1-full-replacement.html)
+([rendered preview](https://htmlpreview.github.io/?https://raw.githubusercontent.com/wiki/dennislwm/holovault/mockups/adr-19-option-1-full-replacement.html)).
+
+Option 2 mockup: [`mockups/adr-19-option-2-quick-clause-chips.html`](../mockups/adr-19-option-2-quick-clause-chips.html)
+([rendered preview](https://htmlpreview.github.io/?https://raw.githubusercontent.com/wiki/dennislwm/holovault/mockups/adr-19-option-2-quick-clause-chips.html)).

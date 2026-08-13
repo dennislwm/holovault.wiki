@@ -1,0 +1,334 @@
+<title>ADR-19 Option 2: full replacement + quick-clause chips</title>
+<style>
+  :root {
+    --ink: #14171f;
+    --paper: #f6f4ef;
+    --paper-raised: #ffffff;
+    --line: #dcd8cc;
+    --text: #1c1f26;
+    --text-mute: #6b6a62;
+    --accent: #3e6b5c;
+    --accent-soft: #dbe6e1;
+    --chrome: #14171f;
+    --shadow: 0 24px 48px -24px rgba(20, 23, 31, 0.35);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #14171f;
+      --paper-raised: #1b1f29;
+      --line: #2c303b;
+      --text: #ece9e0;
+      --text-mute: #93938c;
+      --accent: #6fa590;
+      --accent-soft: #24352f;
+      --chrome: #0b0d12;
+      --shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #14171f;
+    --paper-raised: #1b1f29;
+    --line: #2c303b;
+    --text: #ece9e0;
+    --text-mute: #93938c;
+    --accent: #6fa590;
+    --accent-soft: #24352f;
+    --chrome: #0b0d12;
+    --shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--text);
+    font-family: -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    padding: 56px 24px 80px;
+  }
+
+  .page { max-width: 460px; margin: 0 auto; }
+
+  .eyebrow {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 10px;
+  }
+
+  h1 {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-size: clamp(1.5rem, 3.2vw, 1.9rem);
+    line-height: 1.15;
+    margin: 0 0 20px;
+    text-wrap: balance;
+  }
+
+  .phone {
+    width: 300px;
+    height: 620px;
+    background: var(--chrome);
+    border-radius: 46px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    position: relative;
+    margin: 0 auto;
+  }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    background: var(--paper-raised);
+    border-radius: 34px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 26px;
+    background: #05060a;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    z-index: 5;
+  }
+
+  .statusbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 22px 2px;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .navbar {
+    display: flex;
+    align-items: center;
+    padding: 6px 16px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .navtitle { font-weight: 700; font-size: 0.98rem; }
+
+  .screen-body {
+    flex: 1;
+    overflow: hidden;
+    padding: 10px 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .searchbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 9px;
+  }
+
+  .searchbar .icon { font-size: 0.85rem; color: var(--text-mute); }
+  .searchbar .placeholder-text { font-size: 0.7rem; color: var(--text-mute); flex: 1; }
+
+  .quick-label {
+    font-size: 0.56rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-mute);
+    margin-top: 2px;
+  }
+
+  .quick-row { display: flex; flex-wrap: wrap; gap: 5px; }
+
+  .quick-chip {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.62rem;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 12px;
+  }
+
+  .clause-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 4px 6px;
+  }
+
+  .clause-row .chip {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.6rem;
+    font-weight: 600;
+    padding: 2px 5px;
+    border-radius: 5px;
+  }
+
+  .clause-row .rm { margin-left: auto; font-size: 0.65rem; color: var(--text-mute); }
+
+  .add-clause {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.64rem;
+    color: var(--accent);
+  }
+
+  .add-clause .plus {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  .table-scroll { overflow-x: auto; margin-top: 2px; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 0.6rem; }
+
+  th {
+    text-align: left;
+    padding: 4px 6px;
+    color: var(--text-mute);
+    font-size: 0.54rem;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  td.name { font-weight: 600; max-width: 60px; overflow: hidden; text-overflow: ellipsis; }
+  td.num { font-family: ui-monospace, "SF Mono", Menlo, monospace; text-align: right; }
+
+  .bottomnav {
+    display: flex;
+    border-top: 1px solid var(--line);
+    background: var(--paper-raised);
+    padding: 8px 0 10px;
+  }
+
+  .bottomnav .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.6rem;
+    color: var(--text-mute);
+    font-weight: 600;
+  }
+
+  .bottomnav .tab .icon { font-size: 1.1rem; }
+  .bottomnav .tab.active { color: var(--accent); }
+
+  .callouts {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .callouts li {
+    display: flex;
+    gap: 9px;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--text);
+  }
+
+  .callouts li::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: 8px;
+  }
+</style>
+
+<div class="page">
+  <p class="eyebrow">ADR-19 &middot; Option 2</p>
+  <h1>Full replacement + quick-clause chips</h1>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>&#9679;&#9679;&#9679; 5G &#128274;</span></div>
+      <div class="navbar"><span class="navtitle">Best Returns</span></div>
+      <div class="screen-body">
+        <div class="searchbar">
+          <span class="icon">&#128269;</span>
+          <span class="placeholder-text">Search</span>
+        </div>
+        <p class="quick-label">Quick clauses</p>
+        <div class="quick-row">
+          <span class="quick-chip">Sealed</span>
+          <span class="quick-chip">Holo</span>
+          <span class="quick-chip">Promo</span>
+          <span class="quick-chip">PSA</span>
+          <span class="quick-chip">Ungraded</span>
+          <span class="quick-chip">Exclude sealed</span>
+        </div>
+        <div class="clause-row">
+          <span class="chip">Paid</span><span class="chip">&gt;</span><span class="chip">0</span>
+          <span class="rm">&times;</span>
+        </div>
+        <div class="add-clause"><span class="plus">+</span> Add clause</div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Item</th><th>Return</th><th>Paid</th><th>Value</th><th>Days</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="name">Reshiram ex</td><td class="num">18828%</td><td class="num">33.00</td><td class="num">783.35</td><td class="num">220</td></tr>
+              <tr><td class="name">Mewtwo ex</td><td class="num">5176%</td><td class="num">111.60</td><td class="num">1472.00</td><td class="num">237</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="bottomnav">
+        <div class="tab"><span class="icon">&#128230;</span>Collection</div>
+        <div class="tab"><span class="icon">&#128200;</span>Value trend</div>
+        <div class="tab active"><span class="icon">&#127942;</span>Best Returns</div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="callouts">
+    <li>Same replacement as Option 1 -- old dropdowns/params gone, same shared search+clause widget, same restart persistence -- plus a "Quick clauses" chip row above the generic builder.</li>
+    <li>One chip per real distinct value of `rarity` and `gradeType` currently in the collection (via the already-existing `distinctValuesFor()`, not a hardcoded list -- shown here: Sealed/Holo/Promo from `rarity`, PSA/Ungraded from `gradeType`), plus one fixed "Exclude sealed" chip. Tapping a chip auto-adds the equivalent clause in one tap, no field/operator picker needed.</li>
+    <li>Numeric fields (Paid/Value/Days) get no quick chips -- continuous ranges aren't enumerable the way `rarity`/`gradeType` values are; `Paid &gt; 0` here still went through the generic builder.</li>
+    <li>More UI surface than Option 1 (the chip row itself), and the chip set needs to stay scoped to bounded-value fields only -- `setName` was deliberately excluded (real collections can have dozens of distinct set names, unlike the small `rarity`/`gradeType` sets).</li>
+  </ul>
+</div>
