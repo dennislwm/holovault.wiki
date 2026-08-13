@@ -116,3 +116,29 @@ Option 1 mockup: [`mockups/adr-18-option-1-searchbar-customselect.html`](../mock
 
 Option 2 mockup: [`mockups/adr-18-option-2-filterbuilder-localqueryfilter.html`](../mockups/adr-18-option-2-filterbuilder-localqueryfilter.html)
 ([rendered preview](https://htmlpreview.github.io/?https://raw.githubusercontent.com/wiki/dennislwm/holovault/mockups/adr-18-option-2-filterbuilder-localqueryfilter.html)).
+
+## Gate A Findings
+
+Permission prompts: none — all calls this session (Read, Bash grep/find/ls, WebFetch to drift.simonbinder.eu and pub.dev) matched this session's allowed tool usage; no prompts were triggered.
+
+**Verdict: Pass**
+
+Wiki placement ladder: Two genuine, substantively different mechanisms (SQL-string parsing over `customSelect` vs. in-memory typed constraint composition via a new package) with a real rejected-alternative-that-could-recur shape — correctly an ADR, not a Conventions.md row or Deferred.md entry.
+
+Citation verification:
+- `grep -in "search\|TextField" lib/screens/collection_list_screen.dart` — re-ran independently, zero matches. Claim confirmed.
+- `lib/database/database.dart` columns (`rarity`, `valueTotal`, `valuePerUnit`, `paidTotal`, `paidPerUnit`, `dateAdded`) — read directly, all present as claimed. Confirmed.
+- drift `customSelect`/`customSelectStream`/`customStatement` claim — confirmed against the actual docs page. Accurate.
+- `local_query_filter` pub.dev stats — 160 pub points and "published 5 months ago" both confirmed via WebFetch. The specific "18 weekly downloads" figure could not be independently confirmed (pub.dev renders that chart via JS). Non-blocking: secondary supporting point, not decisive to either option's core mechanism claim.
+- ADR-12 scope claim — confirmed: Option 2 built a minimal filter UI scoped to an enumerated field set, not ad hoc criteria. Accurate distinction.
+- pyholofoil ADR-28 citation — read in full, quotes verbatim, genuine reframe (LLM/MCP/NL mechanism stripped, two Dart-native mechanisms proposed instead) — not a Dummy alternative.
+
+Anti-Practices / Definition of Done: no Dummy alternative, no Sprint-or-rush, mechanism-scope check passes (both options are general, not hardcoded to one instance).
+
+Invariants: none broken (checked against `Implementation.md`'s 6 documented invariants — none concern search/filter surfaces).
+
+Mockup check: `Mockup: Option 1 -- mockups/adr-18-option-1-searchbar-customselect.html, exists` / `Mockup: Option 2 -- mockups/adr-18-option-2-filterbuilder-localqueryfilter.html, exists`.
+
+Feasibility check: `Feasibility: customSelect renders the mock's layout as shown` / `Feasibility: local_query_filter renders the mock's layout as shown`.
+
+Coverage: N/A — GATE A only, Decision Outcome still Pending GATE B.
