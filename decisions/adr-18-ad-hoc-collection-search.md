@@ -84,7 +84,9 @@ screen, not ad hoc criteria).
 ## Considered Options
 
 * Option 1: free-text search bar, drift `customSelect` -- one `TextField`
-  above the item list; two input shapes, both parsed into one WHERE clause
+  below ADR-17's Collection Distribution card, still above the item list
+  (distribution stays the fixed at-a-glance summary; search sits directly
+  before the scrollable content it filters); two input shapes, both parsed into one WHERE clause
   and executed via `customSelect` directly against the local SQLite file,
   zero new dependency:
   - **Structured clause** (`field operator value`, no separator token
@@ -113,8 +115,9 @@ screen, not ad hoc criteria).
   mapping, free-text fallback) and syntax-hint text -- more code to own
   than a structured builder, but a single familiar text-input interaction
   covering both plain-name search and precise field comparisons.
-* Option 2: structured filter builder, `local_query_filter` -- addable/
-  removable clause rows (field + operator + value, each a dropdown/chip),
+* Option 2: structured filter builder, `local_query_filter` -- same
+  placement as Option 1 (below the Collection Distribution card, above
+  the item list); addable/removable clause rows (field + operator + value, each a dropdown/chip),
   composed at runtime via `local_query_filter`'s typed constraint
   composition over the already-loaded `List<CollectionItem>`. No syntax to
   learn or parse, but a new dependency with thin real-world adoption (18
