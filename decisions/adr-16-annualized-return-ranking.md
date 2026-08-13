@@ -1,0 +1,135 @@
+---
+status: Proposed
+date: 2026-08-13
+deciders: dennislwm
+---
+
+# User wants to see which collection items delivered the best annualized return, not only a cumulative value trend with no way to identify top performers
+
+## Context and Problem Statement
+
+ADR-12/REQ-015 added `ValueTrendScreen`, showing one cumulative running
+total (`valueTotal`, plus `paidTotal` since REQ-020) over time -- it
+answers "how has my collection's total value moved," never "which specific
+item performed best." There is no ranking, no per-item return calculation,
+and no way to sort or filter for top/bottom performers anywhere in the app
+(confirmed: `lib/screens/value_trend_screen.dart` only ever aggregates,
+never ranks).
+
+Reframed from `13pyholofoil`'s real operator usage: three saved SQL
+queries in `../13pyholofoil/data/products.db`'s `saved_queries` table
+(`annualized-return-psa-graded`, `annualized-return-raw-singles`,
+`annualized-return-sealed`, verified directly via `sqlite3`), all one CAGR
+formula -- `(value_per_unit/paid_per_unit)^(365/days_held) - 1` -- ranking
+items by return, differing only in a category `WHERE` filter. That
+three-way split exists because Datasette's saved queries have no filter UI
+of their own (pyholofoil ADR-07, which introduced the underlying
+`datasette-saved-queries` plugin, is already reframed into holovault's
+ADR-12) -- not a real product requirement to carry over. Holovault already
+has a reusable filter UI (`_filterDropdown` + `FilterChip`, ADR-12) that
+covers the same category splits (Set/Rarity/Grade type/Exclude sealed), so
+this ADR reframes the three hardcoded queries into one screen using that
+existing filter mechanism.
+
+## Decision Drivers
+
+* `lib/screens/value_trend_screen.dart` -- read directly: aggregates only,
+  no per-item ranking anywhere.
+* `13pyholofoil/data/products.db`'s `saved_queries` table, read via
+  `sqlite3` -- three real queries confirmed verbatim, one CAGR formula,
+  four bind params each (`:min_paid`, `:max_value`, `:min_days`, `:limit`).
+* `13pyholofoil/data/products.db` -- ran the CAGR query directly: top
+  result is a 14-day hold showing a 14,901,897,175% annualized return
+  (`Slowpoke & Psyduck-GX`, verified, not invented) -- the raw CAGR formula
+  produces implausible numbers for short holding periods. The screen's
+  default `min_days` should not be 0; left as a UX/default-value choice
+  for whichever option is accepted, not a blocker.
+* `lib/database/database.dart:36-41,50` -- `quantity`, `valueTotal`,
+  `valuePerUnit`, `paidTotal`, `paidPerUnit`, `dateAdded` all already exist
+  as real, typed (`RealColumn`/`DateTimeColumn`) columns. No schema change
+  needed; per-unit values need no deriving from totals/quantity.
+* `lib/main.dart:41-70` -- `HolovaultShell` (ADR-15) is a 2-child
+  `IndexedStack` + `BottomNavigationBar`; a third tab is a small additive
+  change to an already-built shell, not a new navigation mechanism.
+* `lib/screens/value_trend_screen.dart:86-112` -- the `_filterDropdown` +
+  `FilterChip` pattern (Set/Rarity/Grade type/Exclude sealed) already
+  exists and is directly reusable, confirming the "one screen, not three"
+  reframe is grounded in real code.
+* `Requirements.md`/`Deferred.md`/`decisions/` -- checked directly, no
+  REQ, deferred entry, or ADR mentions annualized return, CAGR, ranking,
+  or leaderboard. No overlap with ADR-12 (aggregate trend only, no
+  per-item ranking) or ADR-15 (tab-shell mechanism only, extended here by
+  one more tab, not duplicated).
+* `reference/shiny/` -- grepped for "leaderboard/ranked/top mover/best
+  return/annualized": zero matches. No Shiny reference exists for this
+  feature; proceeding without section (d)'s UI/UX check per the loop's own
+  supplementary-source rule.
+* https://api.flutter.dev/flutter/material/DataTable-class.html --
+  verified via fetch: native `DataTable` supports `sortColumnIndex`/
+  `sortAscending` for column-sorted ranking. Zero new dependency.
+* https://pub.dev/documentation/fl_chart/latest/fl_chart/BarChartData-class.html
+  -- verified via fetch: `BarChartData` supports `rotationQuarterTurns`
+  (horizontal bar orientation) for a leaderboard-style visual ranking.
+  `fl_chart` is already an installed dependency (ADR-12) -- no new
+  package.
+* Note, not a defect: pyholofoil's saved queries guard against
+  TEXT-typed `paid_per_unit`/`value_per_unit` (`!= ''`/`!= 'Unavailable'`
+  checks) because its `products` table stores those as TEXT. Holovault's
+  columns are already typed `REAL`, and REQ-012's import-time coercion
+  already resolves the `"Unavailable"` sentinel to `null` before it
+  reaches the database -- a Flutter CAGR computation needs a null-check
+  only, a real simplification versus pyholofoil's SQL.
+
+## Considered Options
+
+* Option 1: sortable ranked `DataTable` -- native Flutter widget
+  (`sortColumnIndex`/`sortAscending`), zero new dependency. Rows show
+  product name, set, paid/value per unit, days held, and annualized return
+  %, sorted descending by default with tap-to-resort on any column.
+  Familiar, information-dense, but a wide table compresses awkwardly on a
+  narrow phone screen -- some columns would need truncation or horizontal
+  scroll.
+* Option 2: `fl_chart` horizontal `BarChartData` leaderboard -- reuses the
+  dependency ADR-12 already installed, no new package. Each bar represents
+  one item, length proportional to annualized return %, ranked top to
+  bottom. Visually scannable at a glance (a real "top movers" pattern),
+  but shows fewer items per screen than a table and needs a tap/tooltip to
+  reveal the underlying paid/value/days numbers a table shows inline.
+
+## Decision Outcome
+
+Pending GATE B.
+
+### Consequences
+
+* Good (Option 1), because a table surfaces every number (paid, value,
+  days, %) inline with no extra tap, useful when comparing many items at
+  once, and a phone-width `DataTable` with horizontal scroll is a common,
+  well-understood pattern.
+* Good (Option 2), because a bar-length ranking is scannable at a glance
+  the way a real "top movers" list is, and reuses `fl_chart` -- no new
+  dependency, matching this wiki's native/already-installed-first Design
+  consultations rule as closely as Option 1 does.
+* Bad (Option 1), because a 6-column table on a narrow phone forces either
+  truncated labels or horizontal scrolling, a worse first-glance read than
+  a ranked bar list.
+* Bad (Option 2), because the underlying paid/value/days numbers are
+  hidden behind a tap/tooltip, requiring an extra interaction a table
+  shows for free.
+* Neutral, because both options are additive to the existing `ValueTrendScreen`
+  filter mechanism and the ADR-15 tab shell -- neither forecloses the
+  other; a future ADR could add the second as a view-mode toggle on the
+  same screen if evidenced as needed.
+
+## References
+
+`lib/screens/value_trend_screen.dart`; `lib/database/database.dart`;
+`lib/main.dart`; `13pyholofoil/data/products.db` (`saved_queries` table);
+[DataTable on api.flutter.dev](https://api.flutter.dev/flutter/material/DataTable-class.html);
+[BarChartData on pub.dev](https://pub.dev/documentation/fl_chart/latest/fl_chart/BarChartData-class.html).
+
+Option 1 mockup: [`mockups/adr-16-option-1-datatable-ranked.html`](../mockups/adr-16-option-1-datatable-ranked.html)
+([rendered preview](https://htmlpreview.github.io/?https://raw.githubusercontent.com/wiki/dennislwm/holovault/mockups/adr-16-option-1-datatable-ranked.html)).
+
+Option 2 mockup: [`mockups/adr-16-option-2-barchart-leaderboard.html`](../mockups/adr-16-option-2-barchart-leaderboard.html)
+([rendered preview](https://htmlpreview.github.io/?https://raw.githubusercontent.com/wiki/dennislwm/holovault/mockups/adr-16-option-2-barchart-leaderboard.html)).

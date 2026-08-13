@@ -1,0 +1,285 @@
+<title>ADR-16 Option 2: fl_chart horizontal leaderboard</title>
+<style>
+  :root {
+    --ink: #14171f;
+    --paper: #f6f4ef;
+    --paper-raised: #ffffff;
+    --line: #dcd8cc;
+    --text: #1c1f26;
+    --text-mute: #6b6a62;
+    --accent: #3e6b5c;
+    --accent-soft: #dbe6e1;
+    --chrome: #14171f;
+    --shadow: 0 24px 48px -24px rgba(20, 23, 31, 0.35);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #14171f;
+      --paper-raised: #1b1f29;
+      --line: #2c303b;
+      --text: #ece9e0;
+      --text-mute: #93938c;
+      --accent: #6fa590;
+      --accent-soft: #24352f;
+      --chrome: #0b0d12;
+      --shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #14171f;
+    --paper-raised: #1b1f29;
+    --line: #2c303b;
+    --text: #ece9e0;
+    --text-mute: #93938c;
+    --accent: #6fa590;
+    --accent-soft: #24352f;
+    --chrome: #0b0d12;
+    --shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--text);
+    font-family: -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    padding: 56px 24px 80px;
+  }
+
+  .page { max-width: 460px; margin: 0 auto; }
+
+  .eyebrow {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 10px;
+  }
+
+  h1 {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-size: clamp(1.5rem, 3.2vw, 1.9rem);
+    line-height: 1.15;
+    margin: 0 0 20px;
+    text-wrap: balance;
+  }
+
+  .phone {
+    width: 300px;
+    height: 620px;
+    background: var(--chrome);
+    border-radius: 46px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    position: relative;
+    margin: 0 auto;
+  }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    background: var(--paper-raised);
+    border-radius: 34px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 26px;
+    background: #05060a;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    z-index: 5;
+  }
+
+  .statusbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 22px 2px;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .navbar {
+    display: flex;
+    align-items: center;
+    padding: 6px 16px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .navtitle { font-weight: 700; font-size: 0.98rem; }
+
+  .screen-body {
+    flex: 1;
+    overflow: hidden;
+    padding: 12px 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .dropdown {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.64rem;
+    padding: 4px 7px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bar-label {
+    width: 84px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 20px;
+    background: var(--accent-soft);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px 0 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 6px;
+  }
+
+  .bar-fill span {
+    color: var(--paper);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.62rem;
+    font-weight: 700;
+  }
+
+  .bottomnav {
+    display: flex;
+    border-top: 1px solid var(--line);
+    background: var(--paper-raised);
+    padding: 8px 0 10px;
+  }
+
+  .bottomnav .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.6rem;
+    color: var(--text-mute);
+    font-weight: 600;
+  }
+
+  .bottomnav .tab .icon { font-size: 1.1rem; }
+  .bottomnav .tab.active { color: var(--accent); }
+
+  .callouts {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .callouts li {
+    display: flex;
+    gap: 9px;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--text);
+  }
+
+  .callouts li::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: 8px;
+  }
+</style>
+
+<div class="page">
+  <p class="eyebrow">ADR-16 &middot; Option 2</p>
+  <h1>fl_chart horizontal leaderboard</h1>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>&#9679;&#9679;&#9679; 5G &#128274;</span></div>
+      <div class="navbar"><span class="navtitle">Best Returns</span></div>
+      <div class="screen-body">
+        <div class="chip-row">
+          <span class="dropdown">Set: All</span>
+          <span class="dropdown">Rarity: All</span>
+          <span class="dropdown">Grade: All</span>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Reshiram ex</div>
+          <div class="bar-track"><div class="bar-fill" style="width:100%"><span>18828%</span></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Rocket's Mewtwo</div>
+          <div class="bar-track"><div class="bar-fill" style="width:55%"><span>5176%</span></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Pikachu</div>
+          <div class="bar-track"><div class="bar-fill" style="width:38%"><span>3145%</span></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Sylveon ex</div>
+          <div class="bar-track"><div class="bar-fill" style="width:18%"><span>819%</span></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Charizard ex</div>
+          <div class="bar-track"><div class="bar-fill" style="width:12%"><span>493%</span></div></div>
+        </div>
+      </div>
+      <div class="bottomnav">
+        <div class="tab"><span class="icon">&#128230;</span>Collection</div>
+        <div class="tab"><span class="icon">&#128200;</span>Value trend</div>
+        <div class="tab active"><span class="icon">&#127942;</span>Best Returns</div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="callouts">
+    <li><code>fl_chart</code>'s <code>BarChartData</code> with <code>rotationQuarterTurns</code> for horizontal bars, length proportional to annualized return % -- already an installed dependency (ADR-12), no new package.</li>
+    <li>Reuses the same Set/Rarity/Grade type/Exclude sealed filter row as Option 1 -- the difference is presentation only, not the filtering mechanism.</li>
+    <li>Scannable at a glance, a real "top movers" pattern -- but paid/value/days aren't shown inline, a tap/tooltip would be needed to see the underlying numbers a table shows for free.</li>
+  </ul>
+</div>
