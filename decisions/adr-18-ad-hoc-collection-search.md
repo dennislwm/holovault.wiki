@@ -152,9 +152,10 @@ screen, not ad hoc criteria).
     lets the user pick which fields to search), so this is a scope
     difference, not a mechanism difference. The search input is
     independent of the clause builder -- no clause needs to be added to
-    use it, and it applies with zero clauses present. How the two combine
-    when both are active simultaneously (AND together, or search-only
-    takes precedence) is not yet decided.
+    use it, and it applies with zero clauses present. When both are
+    active simultaneously, they narrow together (AND): a result must
+    match the search text AND every added clause, same combination logic
+    as the clause rows already use among themselves.
   New dependency with thin real-world adoption (18 weekly downloads,
   unverified this pass) and more UI surface to build (sequential
   field/operator/value pickers, add/remove rows, a separate search input)
