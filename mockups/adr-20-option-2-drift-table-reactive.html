@@ -1,0 +1,499 @@
+<title>ADR-20 Option 2: drift table, reactive presets</title>
+<style>
+  :root {
+    --ink: #14171f;
+    --paper: #f6f4ef;
+    --paper-raised: #ffffff;
+    --line: #dcd8cc;
+    --text: #1c1f26;
+    --text-mute: #6b6a62;
+    --accent: #3e6b5c;
+    --accent-soft: #dbe6e1;
+    --chrome: #14171f;
+    --shadow: 0 24px 48px -24px rgba(20, 23, 31, 0.35);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #14171f;
+      --paper-raised: #1b1f29;
+      --line: #2c303b;
+      --text: #ece9e0;
+      --text-mute: #93938c;
+      --accent: #6fa590;
+      --accent-soft: #24352f;
+      --chrome: #0b0d12;
+      --shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #14171f;
+    --paper-raised: #1b1f29;
+    --line: #2c303b;
+    --text: #ece9e0;
+    --text-mute: #93938c;
+    --accent: #6fa590;
+    --accent-soft: #24352f;
+    --chrome: #0b0d12;
+    --shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--text);
+    font-family: -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    padding: 56px 24px 80px;
+  }
+
+  .page { max-width: 460px; margin: 0 auto; }
+
+  .eyebrow {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 10px;
+  }
+
+  h1 {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-size: clamp(1.5rem, 3.2vw, 1.9rem);
+    line-height: 1.15;
+    margin: 0 0 20px;
+    text-wrap: balance;
+  }
+
+  .phone {
+    width: 300px;
+    height: 620px;
+    background: var(--chrome);
+    border-radius: 46px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    position: relative;
+    margin: 0 auto;
+  }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    background: var(--paper-raised);
+    border-radius: 34px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 26px;
+    background: #05060a;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    z-index: 5;
+  }
+
+  .statusbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 22px 2px;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .navbar {
+    display: flex;
+    align-items: center;
+    padding: 6px 16px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .navtitle { font-weight: 700; font-size: 0.98rem; }
+
+  .screen-body {
+    flex: 1;
+    overflow: hidden;
+    padding: 10px 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .searchbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 9px;
+  }
+
+  .searchbar .icon { font-size: 0.85rem; color: var(--text-mute); }
+  .searchbar .placeholder-text { font-size: 0.7rem; color: var(--text-mute); flex: 1; }
+
+  .clause-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 4px 6px;
+  }
+
+  .clause-row .chip {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.6rem;
+    font-weight: 600;
+    padding: 2px 5px;
+    border-radius: 5px;
+  }
+
+  .clause-row .rm { margin-left: auto; font-size: 0.65rem; color: var(--text-mute); }
+
+  .toolbar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .add-clause {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.64rem;
+    color: var(--accent);
+  }
+
+  .add-clause .plus {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  .save-as {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.64rem;
+    color: var(--accent);
+    margin-left: auto;
+    border: 1px solid var(--accent-soft);
+    border-radius: 6px;
+    padding: 3px 7px;
+  }
+
+  .save-as .star { font-size: 0.62rem; }
+
+  .presets-section {
+    border-top: 1px dashed var(--line);
+    padding-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .presets-heading {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-mute);
+    font-weight: 700;
+  }
+
+  .synced {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.54rem;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+    color: var(--accent);
+    margin-left: auto;
+  }
+
+  .synced .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .preset-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .preset-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 8px;
+  }
+
+  .preset-row.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .preset-row .name {
+    font-size: 0.68rem;
+    font-weight: 600;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .preset-row .meta {
+    font-size: 0.56rem;
+    color: var(--text-mute);
+  }
+
+  .preset-row .manage {
+    font-size: 0.72rem;
+    color: var(--text-mute);
+    padding: 0 2px;
+  }
+
+  .table-scroll { overflow-x: auto; margin-top: 2px; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 0.62rem; }
+
+  th {
+    text-align: left;
+    padding: 5px 6px;
+    color: var(--text-mute);
+    font-size: 0.56rem;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  td.name { font-weight: 600; max-width: 70px; overflow: hidden; text-overflow: ellipsis; }
+  td.num { font-family: ui-monospace, "SF Mono", Menlo, monospace; text-align: right; }
+
+  .bottomnav {
+    display: flex;
+    border-top: 1px solid var(--line);
+    background: var(--paper-raised);
+    padding: 8px 0 10px;
+  }
+
+  .bottomnav .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.6rem;
+    color: var(--text-mute);
+    font-weight: 600;
+  }
+
+  .bottomnav .tab .icon { font-size: 1.1rem; }
+  .bottomnav .tab.active { color: var(--accent); }
+
+  /* Save-as dialog overlay, shown as a static second frame beneath the phone */
+  .dialog-frame {
+    width: 300px;
+    margin: 28px auto 0;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 14px 16px 16px;
+  }
+
+  .dialog-frame .dlabel {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-mute);
+    margin: 0 0 8px;
+    font-weight: 700;
+  }
+
+  .dialog-frame .dtitle {
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin: 0 0 10px;
+  }
+
+  .dialog-frame input.mock {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 0.72rem;
+    color: var(--text);
+    background: var(--paper);
+    margin-bottom: 10px;
+  }
+
+  .dialog-frame .dsummary {
+    font-size: 0.6rem;
+    color: var(--text-mute);
+    background: var(--paper);
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  .dialog-frame .dactions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 14px;
+  }
+
+  .dialog-frame .dactions span {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-mute);
+  }
+
+  .dialog-frame .dactions span.primary { color: var(--accent); }
+
+  .callouts {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .callouts li {
+    display: flex;
+    gap: 9px;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--text);
+  }
+
+  .callouts li::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: 8px;
+  }
+</style>
+
+<div class="page">
+  <p class="eyebrow">ADR-20 &middot; Option 2</p>
+  <h1>Drift table, reactive presets</h1>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>&#9679;&#9679;&#9679; 5G &#128274;</span></div>
+      <div class="navbar"><span class="navtitle">Collection</span></div>
+      <div class="screen-body">
+        <div class="searchbar">
+          <span class="icon">&#128269;</span>
+          <span class="placeholder-text">Search</span>
+        </div>
+        <div class="clause-row">
+          <span class="chip">Paid</span><span class="chip">&gt;</span><span class="chip">0</span>
+          <span class="rm">&times;</span>
+        </div>
+        <div class="toolbar-row">
+          <div class="add-clause"><span class="plus">+</span> Add clause</div>
+          <div class="save-as"><span class="star">&#9733;</span> Save as&hellip;</div>
+        </div>
+        <div class="presets-section">
+          <div class="presets-heading">Saved presets <span class="synced"><span class="dot"></span>Live</span></div>
+          <div class="preset-list">
+            <div class="preset-row active">
+              <span class="name">Paid graders</span>
+              <span class="meta">2 clauses</span>
+              <span class="manage">&#8942;</span>
+            </div>
+            <div class="preset-row">
+              <span class="name">Vintage holos</span>
+              <span class="meta">3 clauses</span>
+              <span class="manage">&#8942;</span>
+            </div>
+            <div class="preset-row">
+              <span class="name">Ungraded &gt; $50</span>
+              <span class="meta">1 clause</span>
+              <span class="manage">&#8942;</span>
+            </div>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Item</th><th>Set</th><th>Grade</th><th>Paid</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="name">Reshiram ex</td><td>Paldea</td><td class="num">PSA 10</td><td class="num">33.00</td></tr>
+              <tr><td class="name">Mewtwo ex</td><td>151</td><td class="num">PSA 9</td><td class="num">111.60</td></tr>
+              <tr><td class="name">Pikachu</td><td>Base</td><td class="num">BGS 9.5</td><td class="num">33.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="bottomnav">
+        <div class="tab active"><span class="icon">&#128230;</span>Collection</div>
+        <div class="tab"><span class="icon">&#128200;</span>Value trend</div>
+        <div class="tab"><span class="icon">&#127942;</span>Best Returns</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dialog-frame">
+    <p class="dlabel">Save as&hellip; sheet</p>
+    <p class="dtitle">Save current filter as preset</p>
+    <input class="mock" type="text" value="Paid graders" readonly>
+    <div class="dsummary">Search: &ldquo;&rdquo; &middot; Clauses: Paid &gt; 0</div>
+    <div class="dactions"><span>Cancel</span><span class="primary">Save</span></div>
+  </div>
+
+  <ul class="callouts">
+    <li>Same `SearchFilterBar` (search field + removable clause chips + "Add clause" chip) as Option 1 -- this ADR only changes where presets live, not how the search/clause UI works.</li>
+    <li>"Save as&hellip;" opens a small sheet (mocked as the standalone card below the phone) to name the current search+clause combination; "Save" writes one row to a `drift` table via a DAO insert.</li>
+    <li>Saved presets render as a list under the toolbar row; tapping a row applies its search text and clauses to the bar above, replacing what's currently set. The active preset (if any) is highlighted.</li>
+    <li>The `&#8942;` affordance per row opens rename/delete -- backed by a `drift` update/delete statement against the same table.</li>
+    <li>"Live" badge is the only visual delta from Option 1: the preset list is backed by a `drift` `watch()` stream, so edits from elsewhere (e.g. a future settings-import) would reflect without a manual refresh. Purely a storage-layer distinction -- Option 1's shared_preferences+JSON list is read once per screen build instead.</li>
+  </ul>
+</div>
