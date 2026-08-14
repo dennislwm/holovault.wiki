@@ -18,4 +18,4 @@
 | [ADR-16](decisions/adr-16-annualized-return-ranking.md) | User wants to see which collection items delivered the best annualized return, not only a cumulative value trend with no way to identify top performers | Superseded | 2026-08-13 |
 | [ADR-17](decisions/adr-17-collection-composition-breakdown.md) | User wants to see their collection's composition split by category, not only a flat list, a value trend, or a per-item return ranking | Accepted | 2026-08-13 |
 | [ADR-18](decisions/adr-18-ad-hoc-collection-search.md) | User wants to search their collection by an ad hoc, never-before-typed criterion, not be limited to whatever fixed filter chips a developer has already built for a different screen | Accepted | 2026-08-13 |
-| [ADR-19](decisions/adr-19-unify-filter-input-across-tabs.md) | User wants the same filter interface everywhere in the app, not a different input mechanism on every tab for equivalent criteria | Approved | 2026-08-13 |
+| [ADR-19](decisions/adr-19-unify-filter-input-across-tabs.md) | User wants the same filter interface everywhere in the app, not a different input mechanism on every tab for equivalent criteria | Accepted | 2026-08-13 |

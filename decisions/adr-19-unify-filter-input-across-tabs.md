@@ -1,5 +1,5 @@
 ---
-status: Approved
+status: Accepted
 date: 2026-08-13
 deciders: dennislwm
 ---
@@ -8,7 +8,8 @@ deciders: dennislwm
 via discovery), reviewed with ponytail twice (rejected a disguised-
 status-quo Option 2, vetted the quick-clause-chips replacement, caught an
 unsubstantiated `jsonEncode` claim, now fixed). GATE A: Pass. GATE B:
-Accept -- Option 1, 2026-08-14.
+Accept -- Option 1, 2026-08-14. GATE C: Pass, REQ-034 implemented, see
+loop-work@8ac47af.
 
 # User wants the same filter interface everywhere in the app, not a different input mechanism on every tab for equivalent criteria
 
