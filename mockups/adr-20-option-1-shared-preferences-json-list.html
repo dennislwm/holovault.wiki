@@ -49,7 +49,7 @@
     padding: 56px 24px 80px;
   }
 
-  .page { max-width: 460px; margin: 0 auto; }
+  .page { max-width: 700px; margin: 0 auto; }
 
   .eyebrow {
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
@@ -188,44 +188,84 @@
     margin: 2px 0 -3px;
   }
 
-  .presets-row {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-  }
-
-  .preset-chip {
-    flex: none;
+  /* dropdown (DropdownButtonFormField-style) replacing the old chip row */
+  .preset-dropdown-row {
     display: flex;
     align-items: center;
-    gap: 5px;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 4px 5px 4px 9px;
-    font-size: 0.62rem;
-    font-weight: 600;
-    color: var(--text);
+    gap: 6px;
   }
 
-  .preset-chip.active {
-    background: var(--accent-soft);
-    border-color: var(--accent);
+  .preset-dropdown {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 9px;
+    font-size: 0.68rem;
+    font-weight: 600;
     color: var(--accent);
   }
 
-  .preset-chip .del {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--line);
-    color: var(--paper-raised);
+  .preset-dropdown.open {
+    border-color: var(--accent);
+  }
+
+  .preset-dropdown .chevron {
+    color: var(--text-mute);
+    font-size: 0.6rem;
+    transition: transform 0.15s;
+  }
+
+  .preset-dropdown.open .chevron { transform: rotate(180deg); }
+
+  .preset-menu-panel {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 84px;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    z-index: 10;
+    overflow: hidden;
+  }
+
+  .preset-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: var(--text);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .preset-menu-item:last-child { border-bottom: none; }
+
+  .preset-menu-item.selected {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .preset-menu-item .del-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.55rem;
-    line-height: 1;
+    color: var(--text-mute);
+    font-size: 0.68rem;
   }
+
+  .preset-menu-item.selected .del-icon { color: var(--accent); }
 
   .clause-row {
     display: flex;
@@ -311,7 +351,7 @@
   .bottomnav .tab .icon { font-size: 1.1rem; }
   .bottomnav .tab.active { color: var(--accent); }
 
-  /* save-as sheet, second phone frame */
+  /* save-as sheet, third phone frame */
   .sheet-backdrop {
     position: absolute;
     inset: 0;
@@ -420,7 +460,7 @@
     list-style: none;
     margin: 24px 0 0;
     padding: 0;
-    max-width: 460px;
+    max-width: 700px;
     display: flex;
     flex-direction: column;
     gap: 9px;
@@ -466,11 +506,8 @@
             </div>
 
             <p class="presets-label">Saved presets</p>
-            <div class="presets-row">
-              <div class="preset-chip active">Big winners<span class="del">&times;</span></div>
-              <div class="preset-chip">PSA only<span class="del">&times;</span></div>
-              <div class="preset-chip">Cheap flips<span class="del">&times;</span></div>
-              <div class="preset-chip">Sealed holo<span class="del">&times;</span></div>
+            <div class="preset-dropdown-row">
+              <div class="preset-dropdown">Big winners <span class="chevron">&#9660;</span></div>
             </div>
 
             <div class="clause-row">
@@ -498,7 +535,7 @@
           </div>
         </div>
       </div>
-      <p class="frame-caption">Live state: preset row + Save-as icon</p>
+      <p class="frame-caption">Live state: closed preset dropdown + Save-as icon</p>
     </div>
 
     <div>
@@ -516,10 +553,50 @@
               <div class="save-as-btn">&#128190;</div>
             </div>
             <p class="presets-label">Saved presets</p>
-            <div class="presets-row">
-              <div class="preset-chip active">Big winners<span class="del">&times;</span></div>
-              <div class="preset-chip">PSA only<span class="del">&times;</span></div>
-              <div class="preset-chip">Cheap flips<span class="del">&times;</span></div>
+            <div class="preset-dropdown-row">
+              <div class="preset-dropdown open">Big winners <span class="chevron">&#9660;</span></div>
+            </div>
+
+            <div class="preset-menu-panel">
+              <div class="preset-menu-item selected">Big winners <span class="del-icon">&#128465;</span></div>
+              <div class="preset-menu-item">PSA only <span class="del-icon">&#128465;</span></div>
+              <div class="preset-menu-item">Cheap flips <span class="del-icon">&#128465;</span></div>
+              <div class="preset-menu-item">Sealed holo <span class="del-icon">&#128465;</span></div>
+            </div>
+
+            <div class="clause-row">
+              <span class="chip">Paid</span><span class="chip">&gt;</span><span class="chip">0</span>
+              <span class="rm">&times;</span>
+            </div>
+            <div class="add-clause"><span class="plus">+</span> Add clause</div>
+          </div>
+          <div class="bottomnav">
+            <div class="tab"><span class="icon">&#128230;</span>Collection</div>
+            <div class="tab"><span class="icon">&#128200;</span>Value trend</div>
+            <div class="tab active"><span class="icon">&#127942;</span>Best Returns</div>
+          </div>
+        </div>
+      </div>
+      <p class="frame-caption">Dropdown open: tap a name to apply, tap the trash icon to delete</p>
+    </div>
+
+    <div>
+      <div class="phone">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="statusbar"><span>9:41</span><span>&#9679;&#9679;&#9679; 5G &#128274;</span></div>
+          <div class="navbar"><span class="navtitle">Best Returns</span></div>
+          <div class="screen-body">
+            <div class="searchbar-row">
+              <div class="searchbar">
+                <span class="icon">&#128269;</span>
+                <span class="placeholder-text">Search</span>
+              </div>
+              <div class="save-as-btn">&#128190;</div>
+            </div>
+            <p class="presets-label">Saved presets</p>
+            <div class="preset-dropdown-row">
+              <div class="preset-dropdown">Big winners <span class="chevron">&#9660;</span></div>
             </div>
             <div class="clause-row">
               <span class="chip">Paid</span><span class="chip">&gt;</span><span class="chip">0</span>
@@ -557,8 +634,8 @@
 
   <ul class="callouts">
     <li>Adds a "Save as..." icon button next to the existing `SearchFilterBar` search field. Tapping it opens a bottom sheet with a name text field and a read-only preview of the current search term + clause chips, then Cancel/Save.</li>
-    <li>A horizontal "Saved presets" chip row sits directly under the search bar, one chip per saved preset name. Tapping a chip applies that preset's search term and clause list into the live filter state (same state `SearchFilterBar` already drives) -- the active preset, if any, is highlighted.</li>
-    <li>Each preset chip carries a small trailing &times; for delete; no separate manage screen -- deletion happens inline in the same row used to apply presets.</li>
+    <li>A `DropdownButtonFormField`-style dropdown replaces the old chip row directly under the search bar, showing the active preset's name (or a placeholder when none is applied). Selecting an item in the dropdown menu applies that preset's search term and clause list into the live filter state (same state `SearchFilterBar` already drives).</li>
+    <li>Each `DropdownMenuItem` row carries a trailing delete icon (Material's `DropdownMenuItem` supports arbitrary row content, so the icon lives inside the item rather than requiring a separate manage screen) -- tapping it deletes that preset without closing to a different screen, tapping the rest of the row applies it.</li>
     <li>Storage is one `shared_preferences` string key holding a JSON-encoded `List` of `{name, searchTerm, clauses}` maps -- a flat list, not a table or database. Reading/writing it round-trips the same clause shape `SearchFilterBar` already uses internally, so no new clause serialization format is introduced.</li>
     <li>No preset-name uniqueness enforcement shown here -- saving under an existing name is a decision left to the ADR text, not implied by this mock.</li>
   </ul>

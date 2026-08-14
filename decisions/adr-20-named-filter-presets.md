@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Approved
 date: 2026-08-14
 deciders: dennislwm
 ---
@@ -7,7 +7,9 @@ deciders: dennislwm
 **Notes:** discovered via loop-inbox RESEARCH brief (category gap, no
 pyholofoil precedent). GATE A: Pass (1 revision -- corrected an inaccurate
 "identical UI" claim about the two mocks' saved-preset list affordances).
-GATE B: pending.
+GATE B: Edit -- swap chip-row/vertical-list preset UI for a dropdown
+(both options), re-ran GATE A: Pass. Accept -- Option 1
+(`shared_preferences` JSON list), 2026-08-14.
 
 # User wants to save a named filter and reapply it later, not have SearchFilterBar silently overwrite its one live state on every edit
 
@@ -61,36 +63,39 @@ confirms each screen persists "its own search term and clause list"
   single-entry persistence directly: store a JSON-encoded `List` of
   `{name, searchTerm, clauses}` maps under one new `shared_preferences`
   key per `prefsKeyPrefix` (e.g. `${prefsKeyPrefix}_presets`), alongside
-  the existing live-state keys, which stay unchanged. "Save as" writes the
-  current live search+clauses into that list under a typed name; tapping a
-  saved preset copies its `{searchTerm, clauses}` into the live state
-  (triggering the existing `_persist()`/`_recompute()` path unchanged);
-  deleting removes it from the list. Same serialization shape
-  `SearchClause.toJson()`/`.fromJson()` already provides.
+  the existing live-state keys, which stay unchanged. A `DropdownButtonFormField`
+  near the search bar lists saved preset names; selecting one copies that
+  entry's `{searchTerm, clauses}` into the live state (triggering the
+  existing `_persist()`/`_recompute()` path unchanged); each dropdown item
+  carries a trailing delete icon that removes it from the list. "Save as"
+  writes the current live search+clauses into the list under a typed name.
+  Same serialization shape `SearchClause.toJson()`/`.fromJson()` already
+  provides.
 * Option 2: `drift` reactive table -- add a new `FilterPresets` drift
-  table (columns: `prefsKeyPrefix`, `name`, `searchTerm`, `clausesJson`),
-  migrated in via drift's schema versioning. `SearchFilterBar` watches this
-  table (`watch()` stream) instead of reading a `shared_preferences` list,
-  so the saved-preset list updates reactively and typed queries (e.g.
-  "presets for this tab") replace manual JSON list filtering. Same
-  save/apply/delete user actions as Option 1, different storage engine and
-  read path.
+  table (columns: `prefsKeyPrefix`, `name`, `searchTerm`, `clausesJson`)
+  in the same `AppDatabase` (`lib/database/database.dart:54-58`, same
+  SQLite file as `CollectionItems`), migrated in via a `schemaVersion`
+  bump (currently 3) and an `onUpgrade` step. `SearchFilterBar` watches
+  this table (`watch()` stream, filtered `WHERE prefsKeyPrefix = ?`)
+  instead of reading a `shared_preferences` list, so the dropdown updates
+  reactively. Same dropdown + trailing-delete-icon + "Save as" UI as
+  Option 1, different storage engine and read path.
 
 Mocks: [Option 1](../mockups/adr-20-option-1-shared-preferences-json-list.html)
 ([rendered](https://htmlpreview.github.io/?https://raw.githubusercontent.com/wiki/dennislwm/holovault/mockups/adr-20-option-1-shared-preferences-json-list.html)),
 [Option 2](../mockups/adr-20-option-2-drift-table-reactive.html)
 ([rendered](https://htmlpreview.github.io/?https://raw.githubusercontent.com/wiki/dennislwm/holovault/mockups/adr-20-option-2-drift-table-reactive.html)).
-Both mocks share the same search bar, "Save as" action, and save-as sheet,
-but the saved-preset list itself differs: Option 1 shows a horizontal chip
-row with an inline `×` delete per chip; Option 2 shows a vertical list with
-a `⋮` manage (rename/delete) affordance per row and a "Live" sync badge
-tied to the `watch()` stream, absent from Option 1. These are real
-interaction-design deltas caused by the storage choice, not a purely
-backend-only divergence.
+Both mocks now show the same dropdown-based preset picker (closed and
+open states, trailing delete icon per item, unchanged search bar/clause
+row/add-clause chip/results). Option 2's mock keeps one deliberate delta:
+a "Live" badge next to the dropdown, the only visual cue tied to its
+reactive `watch()` storage.
 
 ## Decision Outcome
 
-Chosen: **Option 1 -- `shared_preferences` JSON list**. It is the direct
+Chosen: **Option 1 -- `shared_preferences` JSON list**, with a
+`DropdownButtonFormField` preset picker (trailing delete icon per item)
+per GATE B's edit. It is the direct
 extension of the exact single-entry persistence mechanism
 `SearchFilterBar` already uses (`_persist()`/`_load()`, `SearchClause.
 toJson()`/`.fromJson()`), needs no schema migration, and a per-tab preset
@@ -145,3 +150,17 @@ Permission prompts: none.
 6. First pass found the References section overstated mock similarity ("identical UI... storage architecture only") when the two mocks differ in real interaction design (chip row + inline delete vs. vertical list + manage menu + Live badge) -- corrected to name the actual deltas. Re-verified fix matches both mock files exactly; no other section relied on the old claim.
 
 No blocking findings.
+
+### Re-verification (GATE B Edit -- dropdown UI)
+
+**Verdict: Pass**
+
+Human asked to swap the chip-row (Option 1) / vertical-list (Option 2)
+preset UI for a dropdown, since both options carry the same underlying
+`{name, searchTerm, clauses}` data. Both mocks regenerated: dropdown with
+a trailing delete icon per item, shown closed and open; Option 2 keeps a
+"Live" badge next to the dropdown as its one deliberate visual delta.
+`FilterPresets`-in-`AppDatabase` claim (`lib/database/database.dart:54-58`,
+`tables: [CollectionItems, CollectionItemOverrides]`, `schemaVersion => 3`
+at line 66) verified against the file. No stale chip-row/vertical-list
+reference remains outside this findings history. No blocking findings.

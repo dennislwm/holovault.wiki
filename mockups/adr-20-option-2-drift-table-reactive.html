@@ -68,6 +68,21 @@
     text-wrap: balance;
   }
 
+  .frames {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .frame-caption {
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-mute);
+    margin: 10px 0 0;
+  }
+
   .phone {
     width: 300px;
     height: 620px;
@@ -76,7 +91,6 @@
     padding: 14px;
     box-shadow: var(--shadow);
     position: relative;
-    margin: 0 auto;
   }
 
   .screen {
@@ -129,6 +143,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    position: relative;
   }
 
   .searchbar {
@@ -204,52 +219,22 @@
 
   .save-as .star { font-size: 0.62rem; }
 
-  .presets-section {
-    border-top: 1px dashed var(--line);
-    padding-top: 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .presets-heading {
+  .presets-row {
     display: flex;
     align-items: center;
-    gap: 5px;
-    font-size: 0.58rem;
+    gap: 6px;
+  }
+
+  .presets-label {
+    font-size: 0.56rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--text-mute);
-    font-weight: 700;
+    flex: none;
   }
 
-  .synced {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    font-size: 0.54rem;
-    text-transform: none;
-    letter-spacing: 0;
-    font-weight: 600;
-    color: var(--accent);
-    margin-left: auto;
-  }
-
-  .synced .dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
-  }
-
-  .preset-list {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .preset-row {
+  .preset-dropdown {
+    flex: 1;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -259,12 +244,7 @@
     padding: 6px 8px;
   }
 
-  .preset-row.active {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-  }
-
-  .preset-row .name {
+  .preset-dropdown .name {
     font-size: 0.68rem;
     font-weight: 600;
     flex: 1;
@@ -273,15 +253,28 @@
     white-space: nowrap;
   }
 
-  .preset-row .meta {
-    font-size: 0.56rem;
+  .preset-dropdown .chevron {
+    font-size: 0.6rem;
     color: var(--text-mute);
   }
 
-  .preset-row .manage {
-    font-size: 0.72rem;
-    color: var(--text-mute);
-    padding: 0 2px;
+  .live {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.54rem;
+    font-weight: 600;
+    color: var(--accent);
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .live .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
 
   .table-scroll { overflow-x: auto; margin-top: 2px; }
@@ -327,6 +320,67 @@
 
   .bottomnav .tab .icon { font-size: 1.1rem; }
   .bottomnav .tab.active { color: var(--accent); }
+
+  /* dropdown menu overlay, shown open in the second phone frame */
+  .menu-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 23, 31, 0.18);
+    z-index: 10;
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: 76px;
+    left: 12px;
+    right: 12px;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 7px;
+    padding: 6px 7px;
+  }
+
+  .menu-item.active { background: var(--accent-soft); }
+
+  .menu-item .name {
+    font-size: 0.68rem;
+    font-weight: 600;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .menu-item .meta {
+    font-size: 0.56rem;
+    color: var(--text-mute);
+  }
+
+  .menu-item .del {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--line);
+    color: var(--paper-raised);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.55rem;
+    line-height: 1;
+    flex: none;
+  }
 
   /* Save-as dialog overlay, shown as a static second frame beneath the phone */
   .dialog-frame {
@@ -422,62 +476,113 @@
   <p class="eyebrow">ADR-20 &middot; Option 2</p>
   <h1>Drift table, reactive presets</h1>
 
-  <div class="phone">
-    <div class="screen">
-      <div class="notch"></div>
-      <div class="statusbar"><span>9:41</span><span>&#9679;&#9679;&#9679; 5G &#128274;</span></div>
-      <div class="navbar"><span class="navtitle">Collection</span></div>
-      <div class="screen-body">
-        <div class="searchbar">
-          <span class="icon">&#128269;</span>
-          <span class="placeholder-text">Search</span>
-        </div>
-        <div class="clause-row">
-          <span class="chip">Paid</span><span class="chip">&gt;</span><span class="chip">0</span>
-          <span class="rm">&times;</span>
-        </div>
-        <div class="toolbar-row">
-          <div class="add-clause"><span class="plus">+</span> Add clause</div>
-          <div class="save-as"><span class="star">&#9733;</span> Save as&hellip;</div>
-        </div>
-        <div class="presets-section">
-          <div class="presets-heading">Saved presets <span class="synced"><span class="dot"></span>Live</span></div>
-          <div class="preset-list">
-            <div class="preset-row active">
-              <span class="name">Paid graders</span>
-              <span class="meta">2 clauses</span>
-              <span class="manage">&#8942;</span>
+  <div class="frames">
+    <div>
+      <div class="phone">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="statusbar"><span>9:41</span><span>&#9679;&#9679;&#9679; 5G &#128274;</span></div>
+          <div class="navbar"><span class="navtitle">Collection</span></div>
+          <div class="screen-body">
+            <div class="searchbar">
+              <span class="icon">&#128269;</span>
+              <span class="placeholder-text">Search</span>
             </div>
-            <div class="preset-row">
-              <span class="name">Vintage holos</span>
-              <span class="meta">3 clauses</span>
-              <span class="manage">&#8942;</span>
+            <div class="clause-row">
+              <span class="chip">Paid</span><span class="chip">&gt;</span><span class="chip">0</span>
+              <span class="rm">&times;</span>
             </div>
-            <div class="preset-row">
-              <span class="name">Ungraded &gt; $50</span>
-              <span class="meta">1 clause</span>
-              <span class="manage">&#8942;</span>
+            <div class="toolbar-row">
+              <div class="add-clause"><span class="plus">+</span> Add clause</div>
+              <div class="save-as"><span class="star">&#9733;</span> Save as&hellip;</div>
+            </div>
+            <div class="presets-row">
+              <span class="presets-label">Preset</span>
+              <div class="preset-dropdown">
+                <span class="name">Paid graders</span>
+                <span class="live"><span class="dot"></span>Live</span>
+                <span class="chevron">&#9662;</span>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>Item</th><th>Set</th><th>Grade</th><th>Paid</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="name">Reshiram ex</td><td>Paldea</td><td class="num">PSA 10</td><td class="num">33.00</td></tr>
+                  <tr><td class="name">Mewtwo ex</td><td>151</td><td class="num">PSA 9</td><td class="num">111.60</td></tr>
+                  <tr><td class="name">Pikachu</td><td>Base</td><td class="num">BGS 9.5</td><td class="num">33.00</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
-        </div>
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr><th>Item</th><th>Set</th><th>Grade</th><th>Paid</th></tr>
-            </thead>
-            <tbody>
-              <tr><td class="name">Reshiram ex</td><td>Paldea</td><td class="num">PSA 10</td><td class="num">33.00</td></tr>
-              <tr><td class="name">Mewtwo ex</td><td>151</td><td class="num">PSA 9</td><td class="num">111.60</td></tr>
-              <tr><td class="name">Pikachu</td><td>Base</td><td class="num">BGS 9.5</td><td class="num">33.00</td></tr>
-            </tbody>
-          </table>
+          <div class="bottomnav">
+            <div class="tab active"><span class="icon">&#128230;</span>Collection</div>
+            <div class="tab"><span class="icon">&#128200;</span>Value trend</div>
+            <div class="tab"><span class="icon">&#127942;</span>Best Returns</div>
+          </div>
         </div>
       </div>
-      <div class="bottomnav">
-        <div class="tab active"><span class="icon">&#128230;</span>Collection</div>
-        <div class="tab"><span class="icon">&#128200;</span>Value trend</div>
-        <div class="tab"><span class="icon">&#127942;</span>Best Returns</div>
+      <p class="frame-caption">Live state: preset dropdown, closed</p>
+    </div>
+
+    <div>
+      <div class="phone">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="statusbar"><span>9:41</span><span>&#9679;&#9679;&#9679; 5G &#128274;</span></div>
+          <div class="navbar"><span class="navtitle">Collection</span></div>
+          <div class="screen-body">
+            <div class="searchbar">
+              <span class="icon">&#128269;</span>
+              <span class="placeholder-text">Search</span>
+            </div>
+            <div class="clause-row">
+              <span class="chip">Paid</span><span class="chip">&gt;</span><span class="chip">0</span>
+              <span class="rm">&times;</span>
+            </div>
+            <div class="toolbar-row">
+              <div class="add-clause"><span class="plus">+</span> Add clause</div>
+              <div class="save-as"><span class="star">&#9733;</span> Save as&hellip;</div>
+            </div>
+            <div class="presets-row">
+              <span class="presets-label">Preset</span>
+              <div class="preset-dropdown">
+                <span class="name">Paid graders</span>
+                <span class="live"><span class="dot"></span>Live</span>
+                <span class="chevron">&#9652;</span>
+              </div>
+            </div>
+
+            <div class="menu-backdrop">
+              <div class="dropdown-menu">
+                <div class="menu-item active">
+                  <span class="name">Paid graders</span>
+                  <span class="meta">2 clauses</span>
+                  <span class="del">&times;</span>
+                </div>
+                <div class="menu-item">
+                  <span class="name">Vintage holos</span>
+                  <span class="meta">3 clauses</span>
+                  <span class="del">&times;</span>
+                </div>
+                <div class="menu-item">
+                  <span class="name">Ungraded &gt; $50</span>
+                  <span class="meta">1 clause</span>
+                  <span class="del">&times;</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bottomnav">
+            <div class="tab active"><span class="icon">&#128230;</span>Collection</div>
+            <div class="tab"><span class="icon">&#128200;</span>Value trend</div>
+            <div class="tab"><span class="icon">&#127942;</span>Best Returns</div>
+          </div>
+        </div>
       </div>
+      <p class="frame-caption">Preset dropdown, open</p>
     </div>
   </div>
 
@@ -491,9 +596,9 @@
 
   <ul class="callouts">
     <li>Same `SearchFilterBar` (search field + removable clause chips + "Add clause" chip) as Option 1 -- this ADR only changes where presets live, not how the search/clause UI works.</li>
-    <li>"Save as&hellip;" opens a small sheet (mocked as the standalone card below the phone) to name the current search+clause combination; "Save" writes one row to a `drift` table via a DAO insert.</li>
-    <li>Saved presets render as a list under the toolbar row; tapping a row applies its search text and clauses to the bar above, replacing what's currently set. The active preset (if any) is highlighted.</li>
-    <li>The `&#8942;` affordance per row opens rename/delete -- backed by a `drift` update/delete statement against the same table.</li>
-    <li>"Live" badge is the only visual delta from Option 1: the preset list is backed by a `drift` `watch()` stream, so edits from elsewhere (e.g. a future settings-import) would reflect without a manual refresh. Purely a storage-layer distinction -- Option 1's shared_preferences+JSON list is read once per screen build instead.</li>
+    <li>Saved presets render as a `DropdownButtonFormField`-style control under the toolbar row, showing the active preset's name; tapping it opens the menu shown in the second frame. Selecting an item applies its search text and clauses to the bar above, replacing what's currently set. The active preset is highlighted in the open menu.</li>
+    <li>Each dropdown menu item row carries a trailing &times; delete affordance, same pattern as Option 1's preset rows -- deletion happens inline in the menu, no separate manage screen.</li>
+    <li>"Save as&hellip;" opens a small sheet (mocked as the standalone card below the phones) to name the current search+clause combination; "Save" writes one row to a `drift` table via a DAO insert.</li>
+    <li>"Live" badge next to the dropdown is the one deliberate visual delta from Option 1: the preset list backing the dropdown is a `drift` `watch()` stream, so edits from elsewhere (e.g. a future settings-import) would reflect without a manual refresh. Purely a storage-layer distinction -- Option 1's shared_preferences+JSON list is read once per screen build instead.</li>
   </ul>
 </div>
