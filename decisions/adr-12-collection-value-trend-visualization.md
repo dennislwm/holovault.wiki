@@ -1,8 +1,10 @@
 ---
-status: Accepted
+status: Superseded
 date: 2026-08-06
 deciders: dennislwm
 ---
+
+**Superseded by [ADR-19](adr-19-unify-filter-input-across-tabs.md)**, 2026-08-14: the `_filterDropdown`+`FilterChip` filter-input mechanism this ADR chose is replaced by the shared search-bar + clause-builder mechanism (ADR-19, Option 1). This ADR's chart-rendering decision is unaffected -- only the filter-input layer is superseded.
 
 # User wants to see their collection's value trend over time instead of only browsing a flat list
 

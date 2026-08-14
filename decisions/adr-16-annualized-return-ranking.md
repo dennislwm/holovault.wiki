@@ -1,8 +1,10 @@
 ---
-status: Accepted
+status: Superseded
 date: 2026-08-13
 deciders: dennislwm
 ---
+
+**Superseded by [ADR-19](adr-19-unify-filter-input-across-tabs.md)**, 2026-08-14: the `_filterDropdown`+`FilterChip` mechanism plus `_minPaid`/`_maxValue`/`_minDays` params this ADR chose is replaced by the shared search-bar + clause-builder mechanism (ADR-19, Option 1). This ADR's CAGR ranking/`limit` truncation is unaffected -- only the filter-input layer is superseded.
 
 # User wants to see which collection items delivered the best annualized return, not only a cumulative value trend with no way to identify top performers
 

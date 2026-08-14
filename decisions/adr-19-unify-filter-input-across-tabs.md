@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Approved
 date: 2026-08-13
 deciders: dennislwm
 ---
@@ -7,7 +7,8 @@ deciders: dennislwm
 **Notes:** loop: take -- drafted directly per operator instruction (not
 via discovery), reviewed with ponytail twice (rejected a disguised-
 status-quo Option 2, vetted the quick-clause-chips replacement, caught an
-unsubstantiated `jsonEncode` claim, now fixed). Ready for GATE A.
+unsubstantiated `jsonEncode` claim, now fixed). GATE A: Pass. GATE B:
+Accept -- Option 1, 2026-08-14.
 
 # User wants the same filter interface everywhere in the app, not a different input mechanism on every tab for equivalent criteria
 
@@ -111,14 +112,18 @@ them (the widest-range one) has a real persistence gap the other two don't.
 
 ## Decision Outcome
 
-Pending GATE B.
+Chosen: **Option 1 -- full replacement, no shortcuts**. Simplest version of
+"one mechanism everywhere"; the quick-clause-chip row Option 2 adds stays
+available as a later, additive migration (chip row on top of the same
+shared widget, no rearchitecture) if the interaction-speed regression
+proves to matter in practice.
 
-If either option is accepted: ADR-12's Decision Outcome (the
-`_filterDropdown`+`FilterChip` mechanism) and ADR-16's Decision Outcome
-(the same mechanism plus `_minPaid`/`_maxValue`/`_minDays` params) are
-both superseded -- `Decisions.md` and each ADR's own status flip to
-`Superseded`, and `Implementation.md` is updated to name the search+clause
-pair as the standing filter-input mechanism, same tick as GATE B Accept.
+ADR-12's Decision Outcome (the `_filterDropdown`+`FilterChip` mechanism)
+and ADR-16's Decision Outcome (the same mechanism plus `_minPaid`/
+`_maxValue`/`_minDays` params) are both superseded -- see `Decisions.md`
+and each ADR's own status, both flipped to `Superseded`.
+`Implementation.md` updated to name the search+clause pair as the standing
+filter-input mechanism.
 
 ### Consequences
 
