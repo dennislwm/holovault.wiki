@@ -1,12 +1,13 @@
 ---
-status: Proposed
+status: Approved
 date: 2026-08-14
 deciders: dennislwm
 ---
 
 **Notes:** discovered via loop-inbox RESEARCH brief (category gap, no
 pyholofoil precedent). GATE A: Pass (1 non-blocking citation fix --
-`main.dart:20-24` corrected to `20-23`). GATE B: pending.
+`main.dart:20-24` corrected to `20-23`). GATE B: Accept -- Option 2
+(`flex_color_scheme`, scheme: `FlexScheme.ebonyClay`), 2026-08-14.
 
 # User wants a consistent visual theme (color scheme, typography) shared across all three tabs, not each screen independently falling back to Flutter's unconfigured Material defaults and inventing its own primary-content widget
 
@@ -94,7 +95,15 @@ uses.
 
 ## Decision Outcome
 
-*(left for GATE B -- no option chosen yet in this Proposed record.)*
+Chosen: **Option 2 -- `flex_color_scheme`**, scheme `FlexScheme.ebonyClay`
+("Ebony clay deep blue grey and watercourse green theme," confirmed
+against the package's `FlexScheme` enum source) -- picked as a visual
+match for `mockups/holovault.png`'s navy-blue-dominant logo with
+teal/green gradient accents. The operator weighed the low migration cost
+either direction (Option 1 <-> Option 2 is a `main.dart`-only change, see
+Consequences) against Option 2's lower up-front cost for a curated,
+ready-made palette instead of hand-tuning a `ColorScheme.fromSeed()`, and
+judged the risk/reward favorable for starting with Option 2 directly.
 
 ### Consequences
 
