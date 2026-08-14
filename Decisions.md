@@ -19,4 +19,4 @@
 | [ADR-17](decisions/adr-17-collection-composition-breakdown.md) | User wants to see their collection's composition split by category, not only a flat list, a value trend, or a per-item return ranking | Accepted | 2026-08-13 |
 | [ADR-18](decisions/adr-18-ad-hoc-collection-search.md) | User wants to search their collection by an ad hoc, never-before-typed criterion, not be limited to whatever fixed filter chips a developer has already built for a different screen | Accepted | 2026-08-13 |
 | [ADR-19](decisions/adr-19-unify-filter-input-across-tabs.md) | User wants the same filter interface everywhere in the app, not a different input mechanism on every tab for equivalent criteria | Accepted | 2026-08-13 |
-| [ADR-20](decisions/adr-20-named-filter-presets.md) | User wants to save a named filter and reapply it later, not have SearchFilterBar silently overwrite its one live state on every edit | Approved | 2026-08-14 |
+| [ADR-20](decisions/adr-20-named-filter-presets.md) | User wants to save a named filter and reapply it later, not have SearchFilterBar silently overwrite its one live state on every edit | Accepted | 2026-08-14 |

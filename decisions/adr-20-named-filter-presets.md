@@ -1,5 +1,5 @@
 ---
-status: Approved
+status: Accepted
 date: 2026-08-14
 deciders: dennislwm
 ---
@@ -9,7 +9,8 @@ pyholofoil precedent). GATE A: Pass (1 revision -- corrected an inaccurate
 "identical UI" claim about the two mocks' saved-preset list affordances).
 GATE B: Edit -- swap chip-row/vertical-list preset UI for a dropdown
 (both options), re-ran GATE A: Pass. Accept -- Option 1
-(`shared_preferences` JSON list), 2026-08-14.
+(`shared_preferences` JSON list), 2026-08-14. REQ-037 implemented,
+GATE C: Pass, see loop-work@aaba6e3.
 
 # User wants to save a named filter and reapply it later, not have SearchFilterBar silently overwrite its one live state on every edit
 
