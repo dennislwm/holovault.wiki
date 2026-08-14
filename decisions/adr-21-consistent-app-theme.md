@@ -1,5 +1,5 @@
 ---
-status: Approved
+status: Accepted
 date: 2026-08-14
 deciders: dennislwm
 ---
@@ -8,6 +8,7 @@ deciders: dennislwm
 pyholofoil precedent). GATE A: Pass (1 non-blocking citation fix --
 `main.dart:20-24` corrected to `20-23`). GATE B: Accept -- Option 2
 (`flex_color_scheme`, scheme: `FlexScheme.ebonyClay`), 2026-08-14.
+REQ-040 implemented, GATE C: Pass, see loop-work@0aa7b81.
 
 # User wants a consistent visual theme (color scheme, typography) shared across all three tabs, not each screen independently falling back to Flutter's unconfigured Material defaults and inventing its own primary-content widget
 
