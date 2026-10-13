@@ -372,7 +372,9 @@ verifier grades every test the diff adds or changes against them, in order:
 1. Test only the project's own logic, as a pure function: arguments in, result
    out. No mocks, stubs, fakes or monkeypatching. If the logic is tangled with
    I/O or widget state, split the pure part out first. A project that must stub
-   a third party records the reason as a `Conventions.md` row.
+   a third party records the reason as a `Conventions.md` row. A widget test
+   is allowed only to prove the wiring of an already pure-tested function into
+   the UI, never the logic itself.
 2. Persistent state (`shared_preferences`, the drift database): use a real
    store in a temp location. A write that fails keeps the old state, a corrupt
    value raises and is left as it was, and running the same input twice changes
