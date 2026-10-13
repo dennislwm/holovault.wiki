@@ -123,6 +123,13 @@ You grade three kinds of artifact:
    `16holovault/README.md` doesn't document it -- same severity as a
    missing idempotency test.
 
+   If the diff adds or changes a test, grade it against the Test ladder in
+   `16holovault.wiki/.claude/loop.md` section 6 (read it; the rungs live
+   there only). A violation of rung 1, 2, 3 or 4 is blocking, same severity
+   as a missing idempotency test; rung 0 is non-blocking. State one line,
+   always: `Test ladder: pass` / `Test ladder: n/a -- no test in diff` /
+   `Test ladder: VIOLATION -- <rung>, <test>`.
+
    Read `16holovault.wiki/Implementation.md`'s Invariants section (once it
    exists) and check the diff against every listed invariant. State one
    line, always: `Invariants: no change` / `Invariants: new invariant

@@ -41,23 +41,9 @@ When a loop-driven REQ closes (`Done`/`Accepted`), compress its Notes cell to th
 
 There is no `Tests.md`: the suite is the record, and tests carry no TST ids.
 Tests live in the sibling repo's `test/` and run through its task runner's
-`test` target (`make test`, wrapping `flutter test`). Before adding a test,
-climb:
-
-0. Put "guards behavior that would break silently if changed" to Jev (row T,
-   advice only). It screens every test.
-1. Test only the project's own logic, as a pure function: arguments in, result
-   out. No mocks, stubs, fakes or monkeypatching. If the logic is tangled with
-   I/O or widget state, split the pure part out first. A project that must stub
-   a third party records the reason as a `Conventions.md` row.
-2. Persistent state (`shared_preferences`, the drift database): use a real
-   store in a temp location. A write that fails keeps the old state, a corrupt
-   value raises and is left as it was, and running the same input twice changes
-   nothing.
-3. A threshold: test the decision function above, at and below it.
-4. Third parties (packages, platform APIs) are never tested and never faked.
-   Test how the project's code treats a missing or odd field, as plain input.
-   A human runs one real on-device run to confirm wiring.
+`test` target (`make test`, wrapping `flutter test`). The rungs a test must
+climb live in `.claude/loop.md` section 6 (GATE C), where the verifier grades
+them on every diff; apply them when adding a test in a live session too.
 
 ---
 

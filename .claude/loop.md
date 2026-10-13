@@ -362,6 +362,31 @@ missing idempotency test, not informational. Reject -> leave the ADR
 Approved, STOP, surface findings. Revise -> fix once. Pass -> flip the ADR
 to Accepted and update `Decisions.md`.
 
+**Test ladder.** Tests live in `../16holovault/test/` and run through
+`make test`. The work step climbs these rungs before writing a test; the
+verifier grades every test the diff adds or changes against them, in order:
+
+0. Does the test guard behavior that would break silently if changed? Judged
+   by reading the diff, with Jev row T (strictly above 0.6) when available. A
+   test that guards nothing is a non-blocking finding.
+1. Test only the project's own logic, as a pure function: arguments in, result
+   out. No mocks, stubs, fakes or monkeypatching. If the logic is tangled with
+   I/O or widget state, split the pure part out first. A project that must stub
+   a third party records the reason as a `Conventions.md` row.
+2. Persistent state (`shared_preferences`, the drift database): use a real
+   store in a temp location. A write that fails keeps the old state, a corrupt
+   value raises and is left as it was, and running the same input twice changes
+   nothing.
+3. A threshold: test the decision function above, at and below it.
+4. Third parties (packages, platform APIs) are never tested and never faked.
+   Test how the project's code treats a missing or odd field, as plain input.
+   A human runs one real on-device run to confirm wiring.
+
+A violation of rung 1, 2, 3 or 4 is blocking, same severity as a missing
+idempotency test. One more mandatory stated line from the verifier, same shape
+as `Invariants:`: `Test ladder: pass` / `Test ladder: n/a -- no test in diff` /
+`Test ladder: VIOLATION -- <rung>, <test>`.
+
 **Invariants check.** One more mandatory stated line from the verifier,
 same shape as `Permission prompts:`, three outcomes: `Invariants: no
 change` / `Invariants: new invariant found -- <name>` / `Invariants:
