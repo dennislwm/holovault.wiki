@@ -21,7 +21,6 @@ Sibling repo this wiki depends on: [holovault](https://github.com/dennislwm/holo
 | `Decisions.md` | Index of Architectural Decision Records (ADRs) |
 | `decisions/` | Full ADR documents in format `adr-NN-short-title.md` |
 | `Conventions.md` | Code-level and implementation decisions; flat reference table |
-| `Tests.md` | Test cases with REQ traceability and status |
 | `Deferred.md` | Detailed specs for deferred requirements; "Add when:" triggers |
 | `Implementation.md` | Stage contracts, CLI reference, data formats between stages |
 | `Home.md` | Project overview and navigation |
@@ -36,11 +35,29 @@ Requirements are tracked in `Requirements.md` as a table with columns `ID | Desc
 
 When a requirement is `Deferred`, a corresponding `## REQ-NNN` section must exist in `Deferred.md` with a detailed spec and an "Add when:" trigger condition.
 
-When a loop-driven REQ closes (`Done`/`Accepted`), compress its Notes cell to the final outcome plus a pointer to the implementing commit(s) (e.g. `see <branch>@<sha>`) instead of keeping the full verdict-by-verdict GATE history inline. This is never erasure -- the full history stays in those commits' messages, which is already the authoritative record for it. Only compress on closure: a still-open REQ keeps its full history inline, since nothing else surfaces it during dispatch or audit while it's active.
+When a loop-driven REQ closes (`Done`/`Accepted`), compress its Notes cell to the final outcome plus a pointer to the implementing commit(s) (e.g. `see <branch>@<sha>`) instead of keeping the full verdict-by-verdict GATE history inline. This is not erasure of decisions: keep accepted ceilings, unfiled findings and operator decisions inline, since commit messages do not carry the verdict history; drop only code names, counts and the verdict-by-verdict GATE narrative. Only compress on closure: a still-open REQ keeps its full history inline, since nothing else surfaces it during dispatch or audit while it's active.
 
-### Test IDs (TST-NNN)
+### Test ladder
 
-Tests are tracked in `Tests.md` as a table with columns `ID | Test | File | REQ | Status`. Each test must link to at least one REQ. Default status for a new test is `Pending`.
+There is no `Tests.md`: the suite is the record, and tests carry no TST ids.
+Tests live in the sibling repo's `test/` and run through its task runner's
+`test` target (`make test`, wrapping `flutter test`). Before adding a test,
+climb:
+
+0. Put "guards behavior that would break silently if changed" to Jev (row T,
+   advice only). It screens every test.
+1. Test only the project's own logic, as a pure function: arguments in, result
+   out. No mocks, stubs, fakes or monkeypatching. If the logic is tangled with
+   I/O or widget state, split the pure part out first. A project that must stub
+   a third party records the reason as a `Conventions.md` row.
+2. Persistent state (`shared_preferences`, the drift database): use a real
+   store in a temp location. A write that fails keeps the old state, a corrupt
+   value raises and is left as it was, and running the same input twice changes
+   nothing.
+3. A threshold: test the decision function above, at and below it.
+4. Third parties (packages, platform APIs) are never tested and never faked.
+   Test how the project's code treats a missing or odd field, as plain input.
+   A human runs one real on-device run to confirm wiring.
 
 ---
 
@@ -49,7 +66,7 @@ Tests are tracked in `Tests.md` as a table with columns `ID | Test | File | REQ 
 ADRs follow the full format defined in [playradar wiki ADR](https://github.com/dennislwm/playradar/wiki/ADR):
 
 - Frontmatter: `status`, `date`, `deciders`
-- Sections: Context and Problem Statement, Decision Drivers, Considered Options (minimum two genuine mechanisms), Decision Outcome, Consequences. Status quo/no-op never counts toward this minimum and must not appear as a numbered option -- its deficiency is already the reason the ADR exists, stated in Context and Problem Statement, so re-listing it as "Option N: Status quo -- Rejected" is boilerplate, not a decision. If only one genuine mechanism exists, that means discovery/proposal isn't done yet, not that status quo may stand in as the second option.
+- Sections: Context and Problem Statement, Decision Drivers, Considered Options (minimum two genuine mechanisms; judge each option with Jev row M), Decision Outcome, Consequences. Status quo/no-op never counts toward this minimum and must not appear as a numbered option -- its deficiency is already the reason the ADR exists, stated in Context and Problem Statement, so re-listing it as "Option N: Status quo -- Rejected" is boilerplate, not a decision. If only one genuine mechanism exists, that means discovery/proposal isn't done yet, not that status quo may stand in as the second option.
 - Status values: `Proposed`, `Approved`, `Rejected`, `Accepted`, `Deprecated`, `Superseded`. `Rejected` = proposed but declined, never adopted (kept as a record of the decision). `Approved` = GATE B accepted it, not yet implemented. `Accepted` = GATE C passed after implementation -- these are two distinct states in the loop's own flow (`Proposed` -> GATE B accept -> `Approved` -> implement -> GATE C pass -> `Accepted`), not interchangeable words for the same thing. A `Proposed` record can also carry a `Held: <reason>` line (see `create loop`'s GATE B) -- this is a modifier on `Proposed`, not a sixth status value.
 - Files: `decisions/adr-NN-short-title.md`; register in `Decisions.md` index after creating
 
@@ -77,7 +94,8 @@ A frequently run command (test suite, a pipeline stage, a status check) gets a t
 
 ## Wiki artifact placement
 
-Before writing anything to the wiki, place it at the first rung that fits:
+Before writing anything to the wiki, run row P of "Jev-assisted decisions"
+below, then confirm the rung. The rungs, first that fits:
 
 1. Derivable from a single file by reading it? Don't write it anywhere. Derivable but only by cross-referencing several files, and something already reaches for that aggregation? `Implementation.md`. This applies inside an otherwise-legitimate entry too -- naming a mechanism is fine; enumerating a data file's current values in the same breath isn't, it'll drift the moment the file changes.
 2. A capability the pipeline now has or lost? `Requirements.md` note on the relevant REQ.
@@ -89,6 +107,33 @@ Before writing anything to the wiki, place it at the first rung that fits:
   Consequences section. Only split it into a Conventions.md row if the
   workaround grows independent implementation detail someone would look up
   without reading the ADR.
+- A detail that can change without anyone editing the wiki (a code-repo
+  file, function or test name, a line number, an undated count, branch or
+  landing state) is not written into `Requirements.md`, `Conventions.md` or
+  `Deferred.md`: use a commit sha or a REQ/ADR id. Dated measurements,
+  decisions and rationale stay. ADRs are point-in-time records and are exempt.
+
+---
+
+## Jev-assisted decisions
+
+Six judgment calls go to the `jev` skill first. Jev output is advice only:
+report the probabilities, state the decision taken, and let the existing human
+gate (placement confirmation, GATE B) decide. Standing approval: these calls
+need no confirmation. If Jev returns `unavailable`, say so and apply the
+written rule; do not retry.
+
+| ID | Decision | Shape | Options / question | Take |
+|---|---|---|---|---|
+| P | Artifact placement | choice | not written / Requirements note / Conventions row / ADR / Deferred entry | top option; ask the user if its probability is under 0.5 |
+| W | Wire-back check | choice | loop mechanism / generic template lesson / project-specific | top option; the verdict line stays |
+| A | Applicability (`sync wiki`) | noul | "has real ongoing implementation surface" | 0.5 or above is applicable |
+| S | Implementation.md triage | noul | "describes a standing system-wide guarantee" | 0.5 or above is surfaced |
+| M | ADR Considered Option | noul, once per option | "is a distinct mechanism that solves the problem, not the status quo or a no-op" | 0.5 or above counts toward the two-option minimum |
+| T | Test needed | noul, once per proposed test | "guards behavior that would break silently if changed" | strictly above 0.6 is written (operator ruling; stricter than the 0.5 rows) |
+
+State is built only from text the user pointed at; check it for secrets first.
+Option descriptions say what an option means, never evidence for it.
 
 ---
 
@@ -100,7 +145,7 @@ When `/wiki` is invoked without a recognized command, respond with:
 
 > This is the **holovault** wiki -- requirements, decisions, and test triage for a Flutter iOS app that imports and browses TCG CSV/JSON collection data.
 >
-> Commands: `triage` | `add req` | `add test` | `create flutter` | `check flutter` | `check loop` | `create loop` | `land loop` | `sync wiki`
+> Commands: `triage` | `add req` | `create flutter` | `check flutter` | `check loop` | `create loop` | `land loop` | `sync wiki`
 
 Then stop. Do not run triage automatically.
 
@@ -109,14 +154,15 @@ direct edit to a loop-governing file (`loop.md`, `agents/*.md`, this
 `CLAUDE.md`), even outside a named command.** This check must produce a
 visible verdict line every time, not a passive expectation to remember:
 state "Wire-back check: generic (propagating) / project-specific (not
-propagating) -- reason" before moving on. A silent, un-stated check is
+propagating) -- reason" before moving on; classify it with row W of
+Jev-assisted decisions. A silent, un-stated check is
 indistinguishable from a forgotten one -- the check was widened once
 already (from "command reports only" to "any direct edit") and still
 failed to fire twice more after that, because nothing forced it to leave a
 visible trace. If the change surfaced a lesson that would help a project
 sharing none of this code, put it to ponytail. Then wire what survives now,
 while the change is still on screen: anything about the loop mechanism
-itself (Setup, Discover, GATE A/B/C, Cadence, Boundaries, or the
+itself (Setup, Discover, GATE A/B/C, Cadence, Boundaries, Advice, or the
 `create loop`/`check loop` commands that generate and audit it) goes into
 `../02claude-code/.claude/agents/loop-scaffold.md`. Every other generic
 lesson still goes into
@@ -132,10 +178,9 @@ Read-only scan of all wiki files. Report without editing:
 |---|---|
 | `Requirements.md` | Open or In Progress reqs; Deferred reqs whose "Add when:" trigger in `Deferred.md` may now be met |
 | `Decisions.md` / `decisions/` | ADRs in `Proposed` status; Accepted ADRs linked to a REQ that has since moved to Deferred |
-| `Tests.md` | REQs with no TST coverage; tests with `Fail` status |
 | `Conventions.md` | No triage -- static reference |
 | `Deferred.md` | Sections for REQs no longer `Deferred` status -- should be removed, with any non-duplicate rationale migrated to `Conventions.md` first |
-| `Implementation.md` | Accepted ADRs/REQs whose Decision Outcome or Consequences describe a standing, system-wide guarantee (not a one-off implementation detail) with no corresponding Implementation.md invariant entry |
+| `Implementation.md` | Accepted ADRs/REQs whose Decision Outcome or Consequences describe a standing, system-wide guarantee (not a one-off implementation detail; judge with Jev row S) with no corresponding Implementation.md invariant entry |
 
 Output: a short grouped report. No file edits.
 
@@ -144,11 +189,6 @@ Output: a short grouped report. No file edits.
 1. Prompt for: description, initial status, notes (optional).
 2. Append a new row to `Requirements.md` using the next available REQ-NNN.
 3. If status is `Deferred`: also create a `## REQ-NNN` stub in `Deferred.md` with placeholder spec and "Add when:" line.
-
-### `add test`
-
-1. Prompt for: test description, linked REQ-NNN, file path.
-2. Append a new row to `Tests.md` using the next available TST-NNN with status `Pending`.
 
 ### `create flutter`
 
@@ -179,6 +219,7 @@ Read-only scaffold audit of `../16holovault`. Report without editing:
 | Makefile targets | Any CLI entry point (`main()` in `lib/main.dart`) without a corresponding `Makefile` target; any target listed in the runner's own `help`-style output without a corresponding README mention (a target that exists but was never documented) |
 | Dependency pins | Every package in `pubspec.yaml` is version-constrained (`^x.y.z` or a bounded range); a bare unconstrained entry (no version at all) is a gap -- an unconstrained package can silently resolve to a breaking new major version on a fresh `pub get`, with no code change to point to. Give it a `Makefile`/task-runner target (e.g. `make check-pins`) per this file's Design consultations note, not a raw command. This also becomes part of GATE C automatically once the target exists, since GATE C already names `check flutter` as one of its components. |
 | README structure | 5-point check, only when `README.md` was touched: (1) a Workflow overview near the top, tied to the actual Makefile/task-runner entry point, showing order and why, not a duplicate of the runner's own `help`-style command list; (2) one-time infra/ops setup split from day-to-day usage, pushed to the end (e.g. a "Maintainer setup" section, covering the initial `flutter create`/`pub get` step); (3) citation/ADR/REQ links live as a small subnote under the heading, never in the heading text itself; (4) a step whose prose chains 2+ sequential actions/consequences is broken into a sub-list, not a run-on sentence; (5) a prerequisite is a one-clause `Requires: [link]` using a native anchor link, not a separate table. This is also part of GATE C, so future decision-record implementations touching `README.md` get it automatically. |
+| Checklist coverage | Whether this checklist itself still covers every top-level subsystem in `../16holovault` -- flag any new top-level directory or artifact type that appeared since this checklist was last exercised and isn't captured by any row above |
 
 Output: a short report. No file edits in `../16holovault`.
 
@@ -189,7 +230,12 @@ Read-only audit of an autonomous-loop setup for this project. Given
 `loop-scaffold` agent in Audit mode:
 
 > Agent(subagent_type: `loop-scaffold`, prompt: "Audit the loop at
-> `[wiki folder]/.claude/loop.md` against `[repo folder]`.")
+> `[wiki folder]/.claude/loop.md` against `[repo folder]`. Include a
+> meta-audit of the checklist itself: whether every section of `loop.md`
+> (Setup, Discover, GATE A/B/C, Cadence, Boundaries, and Advice when
+> present) was actually covered by a checklist row, and whether `loop.md`
+> has grown a mechanism since the checklist was last exercised that no row
+> captures.")
 
 That agent's own Audit mode owns the full checklist and the post-run
 prompt-audit step. No file edits either way.
@@ -236,9 +282,15 @@ Do not build a lockfile for this -- these two checks cost one command each.
    was skipped because the pushing account may bypass it. Not an error; the
    push is human-authorized. It is worth seeing because it is silent otherwise.
 
-4. Assert clean, do not tidy:
+4. Commit and push the wiki. GATE B/C's own convention already leaves it
+   dirty on a productive tick (`Approved`/`Rejected`/`Held` records are
+   committed there, per the wire-back rule above), so this is the normal
+   case, not an exception: `git add`/`commit`/`push` on the wiki's default
+   branch before the next step's assertion.
+
+5. Assert clean, do not tidy:
    - working tree clean in both repos
-   - default branch not ahead of its remote
+   - default branch not ahead of its remote (both repos)
 
    Do NOT delete the work branch. After a fast-forward it points at the same
    commit as the default branch, and the next tick commits onto it again.
@@ -260,7 +312,8 @@ the same flow. Additive only.
 
 1. **Applicability first.** Does this wiki have real ongoing implementation
    surface -- a sibling code repo, a pipeline, a spec the template's artifacts
-   would track? If not, it is a personal wiki by design: report "not
+   would track? Put it to Jev first (row A of Jev-assisted decisions). If
+   not, it is a personal wiki by design: report "not
    applicable" and stop. Template-absence is not a gap on a wiki that was never
    meant to have it, and "not applicable" is a complete, valid outcome.
 
@@ -285,7 +338,7 @@ the same flow. Additive only.
    state, not drift. Adapt canonical wording to this project's paths, stack and
    vocabulary rather than pasting it verbatim.
 
-5. **Writes `CLAUDE.md` only.** Never creates `Requirements.md`, `Tests.md`,
+5. **Writes `CLAUDE.md` only.** Never creates `Requirements.md`,
    `Decisions.md` or any other artifact -- those come into existence on their
    own triggers, per the wiki-structure rules above.
 
@@ -304,11 +357,14 @@ Invoke the `loop-scaffold` agent in Generate mode:
 That agent owns the full generation: the mandatory discover-source question,
 `loop.md`, persisted subagents, permissions, and wire-back hooks. It will ask
 the operator directly for anything it still needs (the discover-source
-answer, the work-step definition) -- do not pre-answer on its behalf.
+answer) -- do not pre-answer on its behalf. The unit-of-work SHAPE is not one
+of those things: it is fixed by the generator's own Dispatch step (a decision
+proposed as an ADR, or a loop-surfaced REQ/defect fixed) and emitted verbatim
+every time, never a per-project choice.
 
-If `[docs/user instructions]` is not yet known, gather it first (what counts
-as a unit of work, which project documents are authoritative, which are
-stale) before invoking the agent, or let the agent ask if it comes up short.
+If `[docs/user instructions]` is not yet known, gather it first (which
+project documents are authoritative, which are stale and must be ignored)
+before invoking the agent, or let the agent ask if it comes up short.
 
 The agent finishes by running its own Audit mode against what it generated
 and must pass before handing back control.
