@@ -1,5 +1,5 @@
 ---
-status: Approved
+status: Accepted
 date: 2026-10-14
 deciders: dennislwm
 ---
