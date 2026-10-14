@@ -1,0 +1,62 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ADR-22 Option 1: shared row, strip and helpers</title>
+<style>
+:root{--paper:#f6f4ef;--raised:#fff;--line:#dcd8cc;--text:#1c1f26;--mute:#6b6a62;--accent:#3e6b5c;--soft:#dbe6e1;--chrome:#14171f;--warn:#b5582a;--warnsoft:#f3e0d4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#14171f;--raised:#1b1f29;--line:#2c303b;--text:#ece9e0;--mute:#93938c;--accent:#6fa590;--soft:#24352f;--chrome:#0b0d12;--warn:#e08a5c;--warnsoft:#3a2a20}}
+:root[data-theme="dark"]{--paper:#14171f;--raised:#1b1f29;--line:#2c303b;--text:#ece9e0;--mute:#93938c;--accent:#6fa590;--soft:#24352f;--chrome:#0b0d12;--warn:#e08a5c;--warnsoft:#3a2a20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;padding:40px 24px 80px}
+.page{max-width:1500px;margin:0 auto}
+.eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+h1{font-family:Georgia,serif;font-size:1.8rem;margin:0 0 10px}
+.banner{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:.72rem;background:var(--warnsoft);color:var(--warn);padding:4px 10px;border-radius:6px;margin-bottom:24px}
+.row{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start}
+.col{width:300px}
+.cap{font-weight:700;font-size:.9rem;margin:0 0 10px;text-align:center}
+.phone{width:300px;height:620px;background:var(--chrome);border-radius:46px;padding:14px;position:relative}
+.screen{width:100%;height:100%;background:var(--raised);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.status{display:flex;justify-content:space-between;padding:8px 22px 2px;font-size:.72rem;font-weight:600}
+.nav{padding:6px 16px 8px;border-bottom:1px solid var(--line);font-weight:700;font-size:.95rem}
+.body{flex:1;overflow:hidden;padding:8px 10px 0;display:flex;flex-direction:column;gap:6px;font-size:.62rem}
+.card{border:1px solid var(--line);border-radius:10px;padding:7px 8px;background:var(--paper)}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:5px}
+.bar i{display:block}
+.filter{display:flex;gap:4px;flex-wrap:wrap}
+.chip{background:var(--soft);color:var(--accent);font-weight:600;padding:2px 6px;border-radius:5px;font-size:.58rem}
+.strip{border:1px solid var(--accent);border-radius:8px;padding:5px 6px;display:flex;flex-direction:column;gap:4px}
+.strip .l1{font-weight:600}
+.strip .l2{display:flex;gap:5px;align-items:center}
+.btn{border:1px solid var(--line);border-radius:5px;padding:2px 6px;background:var(--raised);font-size:.58rem}
+.item{display:flex;justify-content:space-between;gap:6px;padding:6px 4px;border-bottom:1px solid var(--line)}
+.item b{font-size:.68rem}.item .m{color:var(--mute)}
+.item .r{text-align:right;font-family:ui-monospace,Menlo,monospace}
+.chart{height:60px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(160deg,transparent 55%,var(--soft) 56%)}
+.stepper{display:flex;align-items:center;gap:8px}
+.tabs{display:flex;border-top:1px solid var(--line);padding:6px 0 8px}
+.tabs div{flex:1;text-align:center;font-size:.58rem;color:var(--mute);font-weight:600}
+.tabs .on{color:var(--accent)}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:90px;background:var(--raised);border-top:2px solid var(--accent);border-radius:18px 18px 0 0;padding:10px 12px;font-size:.64rem;overflow:hidden}
+.sheet .fld{display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.done{margin-top:8px;background:var(--accent);color:#fff;text-align:center;padding:6px;border-radius:8px;font-weight:700}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.tag{font-family:ui-monospace,Menlo,monospace;font-size:.5rem;letter-spacing:.06em;text-transform:uppercase;padding:2px 5px;border-radius:4px;align-self:flex-start}
+.t-hdr{background:var(--warnsoft);color:var(--warn)}
+.t-shr{background:var(--soft);color:var(--accent)}
+.slot{border:1.5px dashed var(--warn);border-radius:10px;padding:4px;display:flex;flex-direction:column;gap:4px}
+.own{border:1.5px solid var(--accent);border-radius:10px;padding:4px;display:flex;flex-direction:column;gap:4px;flex:1;overflow:hidden}
+.host{border:1.5px dotted var(--mute);border-radius:10px;padding:4px;display:flex;flex-direction:column;gap:4px;flex:1;overflow:hidden}
+.callouts{list-style:none;margin:28px auto 0;padding:0;max-width:760px;display:flex;flex-direction:column;gap:9px}
+.callouts li{display:flex;gap:9px;font-size:.86rem;line-height:1.45}
+.callouts li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:8px}
+</style>
+<div class="page">
+<p class="eyebrow">ADR-22 &middot; Option 1</p><h1>Shared row + controls strip + helpers</h1><div class="banner">Mock: layout reference, not final design</div><div class="row"><div class="col"><p class="cap">Collection</p><div class="phone"><div class="screen"><div class="status"><span>9:41</span><span>5G</span></div><div class="nav">Collection</div><div class="body"><div class="card"><b>Distribution</b><div class="bar"><i style="width:45%;background:#3e6b5c"></i><i style="width:30%;background:#c79a3b"></i><i style="width:25%;background:#8a8a82"></i></div></div><div class="filter"><span class="chip">Set: Surging Sparks</span><span class="chip">Rarity: any</span></div><span class="tag t-hdr">own header</span><div class="strip"><div class="l1">42 matching items &middot; $3,180.00 &middot; 61% of collection</div><div class="l2"><span class="btn">Sort: Value &#9662;</span><span class="btn">&#8595; Desc</span><span class="btn">&#9638; Columns</span></div></div><div class="item"><div><b>Charizard ex</b><div class="m">Surging Sparks</div></div><div class="r">$412.00<br>$180.00</div></div><div class="item"><div><b>Pikachu ex</b><div class="m">Surging Sparks</div></div><div class="r">$96.50<br>$40.00</div></div><div class="item"><div><b>Umbreon VMAX</b><div class="m">Evolving Skies</div></div><div class="r">$310.00<br>$220.00</div></div></div><div class="tabs"><div class="on">Collection</div><div class="">Value trend</div><div class="">Best Returns</div></div></div></div></div>
+<div class="col"><p class="cap">Value trend</p><div class="phone"><div class="screen"><div class="status"><span>9:41</span><span>5G</span></div><div class="nav">Value trend</div><div class="body"><div class="filter"><span class="chip">Set: Surging Sparks</span><span class="chip">Rarity: any</span></div><div class="card"><b>Chart total $3,180.00</b> &middot; Paid: $1,940.00</div><div class="chart"></div><div class="strip"><div class="l1">42 matching items &middot; $3,180.00 &middot; 61% of collection</div><div class="l2"><span class="btn">Sort: Value &#9662;</span><span class="btn">&#8595; Desc</span><span class="btn">&#9638; Columns</span></div></div><div class="item"><div><b>Charizard ex</b><div class="m">Surging Sparks</div></div><div class="r">$412.00<br>$180.00</div></div><div class="item"><div><b>Pikachu ex</b><div class="m">Surging Sparks</div></div><div class="r">$96.50<br>$40.00</div></div><div class="item"><div><b>Umbreon VMAX</b><div class="m">Evolving Skies</div></div><div class="r">$310.00<br>$220.00</div></div></div><div class="tabs"><div class="">Collection</div><div class="on">Value trend</div><div class="">Best Returns</div></div></div></div></div>
+<div class="col"><p class="cap">Best Returns</p><div class="phone"><div class="screen"><div class="status"><span>9:41</span><span>5G</span></div><div class="nav">Best Returns</div><div class="body"><div class="filter"><span class="chip">Set: Surging Sparks</span><span class="chip">Rarity: any</span></div><div class="stepper"><span class="btn">&minus;</span><b>Top 10 by return</b><span class="btn">+</span></div><div class="strip"><div class="l1">42 matching items &middot; $3,180.00 &middot; 61% of collection</div><div class="l2"><span class="btn">Sort: Return/annual &#9662;</span><span class="btn">&#8595; Desc</span><span class="btn">&#9638; Columns</span></div></div><div class="item"><div><b>Reshiram ex</b><div class="m">Return 18828% &#9644;&#9644;&#9644;</div></div><div class="r">$33.00 &middot; $783.35<br>220d</div></div><div class="item"><div><b>Mewtwo ex</b><div class="m">Return 5176% &#9644;&#9644;</div></div><div class="r">$111.60 &middot; $1472.00<br>237d</div></div><div class="item"><div><b>Pikachu</b><div class="m">Return 3145% &#9644;</div></div><div class="r">$33.00 &middot; $888.04<br>345d</div></div></div><div class="tabs"><div class="">Collection</div><div class="">Value trend</div><div class="on">Best Returns</div></div></div></div></div>
+<div class="col"><p class="cap">Columns dialog (bottom sheet)</p><div class="phone"><div class="screen"><div class="status"><span>9:41</span><span>5G</span></div><div class="nav">Collection</div><div class="dim"></div><div class="sheet"><b>Columns</b><div class="m" style="color:var(--mute)">Drag to reorder; 1st checked = title, 2nd = subtitle, rest = trailing</div><div class="fld">&#9776; &#9745; Name</div><div class="fld">&#9776; &#9745; Set name</div><div class="fld">&#9776; &#9745; Value</div><div class="fld">&#9776; &#9745; Paid</div><div class="fld">&#9776; &#9744; Extra</div><div class="fld">&#9776; &#9744; Value/unit</div><div class="fld">&#9776; &#9744; Paid/unit</div><div class="fld">&#9776; &#9744; Quantity</div><div class="fld">&#9776; &#9744; Days held</div><div class="fld">&#9776; &#9744; Rarity</div><div class="fld">&#9776; &#9744; Grade type</div><div class="fld">&#9776; &#9744; Return/annual</div><div class="fld">&#9776; &#9744; Return/base</div><div class="done">Done</div></div></div></div></div></div>
+<ul class="callouts">
+<li>Each tab keeps its own header and its own scroll host (distribution card on Collection, chart on Value trend, stepper on Best Returns). Only the row widget, strip widget and columns dialog are shared.</li>
+<li>Each screen composes: its header, then the shared strip, then rows built by the shared row widget, all inside its own ListView. The wiring is repeated three times.</li>
+<li>Best Returns now uses rows instead of a table. Return % bar, paid/unit, value/unit and days become chosen fields of the shared row.</li>
+<li>Row: first chosen column is the title, remaining chosen fields follow in order. Tap opens item detail.</li>
+<li>Strip line 1: N matching items, matching value ($), percent of whole collection. Line 2: sort key, asc/desc toggle, columns button.</li>
+</ul></div>
