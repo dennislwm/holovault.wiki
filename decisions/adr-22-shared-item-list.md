@@ -4,7 +4,7 @@ date: 2026-10-14
 deciders: dennislwm
 ---
 
-**Notes:** GATE B: Accept -- Option 1, 2026-10-14 (operator). Drafted directly per operator instruction after a design
+**Notes:** GATE B: Accept -- Option 1, 2026-10-14 (operator). GATE C: Pass on every REQ-042 slice (a) to (f), 2026-10-14; status Accepted. Drafted directly per operator instruction after a design
 discussion (not via discovery). Option 2 judged with Jev row M: 0.67. GATE
 A: Pass on run 3, after Revise twice (round 1: Extra defined, bar cell specified, Option 3
 folded into Option 1 as a rejected sub-variant, stale notes and unverified
