@@ -1,10 +1,10 @@
 ---
-status: Proposed
+status: Approved
 date: 2026-11-06
 deciders: dennislwm
 ---
 
-**Notes:** Drafted by the loop from an inbox RESEARCH brief (custom fields on a collection item). Operator ruling 2026-11-06 (second): the editor was briefly folded in as "Part A" after GATE A runs 1 to 3 (Revise, rung 1: no value could be entered), then split back out after runs 4 and 5 judged it REQ-shaped. It is now REQ-043, cited here as this ADR's precondition, and was closed as Done on loop-work later the same day (the editor, column generation, list columns, sorting and filtering on custom fields). Facts refreshed for GATE A run 7; code line numbers below are as at drafting and have since moved. Outside this ADR: everything in REQ-043. Option 1 is the ponytail winner (rung 5, already-installed dependency). Jev row M, per option: Option 1 0.86, Option 2 0.94, Option 3 0.78.
+**Notes:** Drafted by the loop from an inbox RESEARCH brief (custom fields on a collection item). Operator ruling 2026-11-06 (second): the editor was briefly folded in as "Part A" after GATE A runs 1 to 3 (Revise, rung 1: no value could be entered), then split back out after runs 4 and 5 judged it REQ-shaped. It is now REQ-043, cited here as this ADR's precondition, and was closed as Done on loop-work later the same day (the editor, column generation, list columns, sorting and filtering on custom fields). Facts refreshed for GATE A run 7; code line numbers below are as at drafting and have since moved. Outside this ADR: everything in REQ-043. Option 1 is the ponytail winner (rung 5, already-installed dependency). Jev row M, per option: Option 1 0.86, Option 2 0.94, Option 3 0.78. GATE B: Accept, Option 1 (operator, 2026-11-06), after the Option comparison below; REQ-047 filed.
 
 # User wants to carry their own custom-field values to a file and back on their own, without re-importing the collection and without losing values for items that have dropped out of the import
 
@@ -155,15 +155,63 @@ one mock covers all three options; the save dialog and the share sheet are syste
 UI. Mock: [`mockups/adr-23-editor-and-file-actions.html`](../mockups/adr-23-editor-and-file-actions.html)
 ([rendered preview](https://htmlpreview.github.io/?https://raw.githubusercontent.com/wiki/dennislwm/holovault/mockups/adr-23-editor-and-file-actions.html)).
 
+## Option comparison
+
+Requested by the operator at GATE B, 2026-11-06. Scored with the `jev` skill's
+`score` shape, one call per option per axis, 0 (worst) to 4 (best); each cell is
+score (confidence). State was built only from this ADR's text and the code and
+package facts verified at GATE A run 7. Advice only: Accept stays human, and the
+mean is never a verdict.
+
+| Axis | Option 1 file dialogs | Option 2 share sheet | Option 3 Documents folder |
+|---|---|---|---|
+| Persistence | 3.03 (0.97) | 2.90 (0.81) | 1.56 (0.36) |
+| User friendliness | 2.91 (0.71) | 2.35 (0.57) | 1.60 (0.42) |
+| Reliability | 2.00 (0.85) | 1.96 (0.85) | 1.97 (0.97) |
+| Idempotency | 2.54 (0.44) | 2.27 (0.45) | 1.87 (0.20) |
+| Risks (higher means fewer) | 1.75 (0.35) | 1.39 (0.52) | 1.11 (0.57) |
+| Dependencies | 3.99 (1.00) | 1.05 (0.97) | 2.97 (0.97) |
+| Future-proofing | 1.38 (0.64) | 1.64 (0.43) | 2.68 (0.58) |
+| Maintainability | 3.83 (0.85) | 0.71 (0.42) | 1.69 (0.27) |
+| Costs (higher means cheaper) | 3.96 (0.99) | 2.25 (0.74) | 2.32 (0.42) |
+| Benefits | 3.30 (0.42) | 3.35 (0.66) | 2.02 (0.62) |
+| Library maturity | 2.30 (0.73) | 3.00 (0.65) | not applicable (no package) |
+| Active maintenance | 2.24 (0.49) | 3.84 (0.88) | not applicable (no package) |
+| Unweighted mean | 2.77 | 2.23 | 1.98 (10 axes) |
+
+On the 10 axes all three share, the means are 2.87, 1.99 and 1.98. Caveats, every
+score with confidence under 0.4: Option 1 risks 0.35; Option 3 persistence 0.36,
+maintainability 0.27, idempotency 0.20. Reliability scored about 2 for every
+option because none has been run on a device.
+
+Axes not scored: performance (a few hundred rows of text, does not apply);
+UI-reactivity (each option adds the same two menu items and uses system UI, does
+not apply); public issues research (not done: it needs a search of each package's
+issue tracker); official-package status (not verified: neither package's
+publisher was read). A rendered copy was published for the operator as an
+artifact on 2026-11-06.
+
 ## Decision Outcome
 
-Pending GATE B.
+Chosen option: **Option 1**, save and pick through the file dialogs. GATE B:
+Accept, Option 1 (operator, 2026-11-06), after the Option comparison, which scored
+it highest on 7 of 12 axes (mean 2.77 against 2.23 and 1.98). It is also the
+ponytail winner (rung 5: the file picker is already installed). Status is
+Approved; it becomes Accepted when GATE C passes on the implementing REQ.
 
 ## Consequences
 
-Pending GATE B. On Accept, one REQ is filed for export and import by the
-accepted option; it depends on REQ-043 slices (a) and (b) being Done, since there is nothing to
-export before a value can be entered.
+* Good, because it adds no dependency and no `Info.plist` change, and reuses the
+  pick path already in the app.
+* Good, because the user chooses the destination, so the file can sit outside
+  the device (for example iCloud Drive).
+* Bad, because the pin is two majors behind: 12.0.0 made `bytes` required (the
+  export already supplies it) and 13.2.0 deprecated two `saveFile` parameters this
+  ADR does not use, so the export call needs a recheck when the package is
+  upgraded.
+* Bad, because the save call has not been run on a device (Reliability scored
+  about 2 for every option).
+* The implementation is filed as REQ-047.
 
 ## More Information
 
