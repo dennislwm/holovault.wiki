@@ -32,6 +32,7 @@
       "Bash(md5 -q *)",
       "Bash(xcrun simctl list *)",
       "Bash(jq *)",
+      "Bash(bash /Users/dennislwm/.claude/skills/recall/recall.sh *)",
       "Bash(sips -g *)",
       "WebFetch(domain:github.com)",
       "WebFetch(domain:raw.githubusercontent.com)",

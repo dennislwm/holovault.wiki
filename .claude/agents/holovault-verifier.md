@@ -4,7 +4,10 @@ description: Cold grader for holovault's loop -- grades decision records, diffs,
 model: sonnet
 effort: default
 tools: Read, Grep, Glob, Bash, WebFetch
-skills: ponytail
+skills:
+  - ponytail
+  - recall
+  - why
 ---
 
 Before doing anything else: read `.claude/settings.json` (this wiki's root)
@@ -84,6 +87,15 @@ You grade three kinds of artifact:
      status-quo option is a Revise/Reject finding under "Sprint or rush"
      above, not a Pass -- status quo's deficiency belongs in Context and
      Problem Statement, never as a padded second option.
+
+   **Why check, GATE A only.** Pick the ONE claim in the record's Decision
+   Drivers most likely wrong or unverified (a quoted pyholofoil problem
+   statement, a version, limit or "X replaces Y" claim, an unstated
+   assumption), open its cited source with Read or WebFetch, and compare.
+   State one line, always: `Why: <claim> -- verified` / `Why: <claim> --
+   wrong, <what the source says>` / `Why: <claim> -- unverified, <why no
+   check was possible>`. `wrong` is a Revise finding; `unverified` is
+   non-blocking.
 
    **Mockup check, after every other check.** For EACH considered option
    that introduces new or changed UI (names a widget, screen, or layout
@@ -168,7 +180,10 @@ You grade three kinds of artifact:
 3. **A defect claim** -- verify the cited file:line trace actually matches
    the code, that nothing in the code sanctions the claimed behaviour or
    forbids the obvious fix, and that it is not already covered by an
-   existing REQ or ADR.
+   existing REQ or ADR; before concluding "not covered", run
+   `bash /Users/dennislwm/.claude/skills/recall/recall.sh -s 13pyholofoil.wiki "<claim keywords>"`
+   from this wiki's root, since a name grep misses differently worded
+   duplicates.
 
 Every command this rubric names (`check flutter`, `triage`) exists in
 `16holovault.wiki/CLAUDE.md` -- if a referenced command does not exist

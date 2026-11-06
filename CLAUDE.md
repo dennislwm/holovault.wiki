@@ -24,6 +24,9 @@ Sibling repo this wiki depends on: [holovault](https://github.com/dennislwm/holo
 | `Deferred.md` | Detailed specs for deferred requirements; "Add when:" triggers |
 | `Implementation.md` | Stage contracts, CLI reference, data formats between stages |
 | `Home.md` | Project overview and navigation |
+| `mockups/` | HTML mockups for UI-touching ADRs (see `Conventions.md`) |
+| `reference/` | External reference captures, e.g. `shiny/` (competitor app screens) |
+| `.claude/` | Loop config and state (`loop.md`, `loop-queue.md`, `loop-inbox.md`, `loop-state.json`, `agents/`) |
 
 ---
 

@@ -1,0 +1,74 @@
+<title>Custom Field Date Mock</title>
+<style>
+:root{--paper:#f6f4ef;--raised:#fff;--line:#dcd8cc;--text:#1c1f26;--mute:#6b6a62;--accent:#3e6b5c;--soft:#dbe6e1;--chrome:#14171f;--warn:#b5582a;--warnsoft:#f3e0d4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#14171f;--raised:#1b1f29;--line:#2c303b;--text:#ece9e0;--mute:#93938c;--accent:#6fa590;--soft:#24352f;--chrome:#0b0d12;--warn:#e08a5c;--warnsoft:#3a2a20}}
+:root[data-theme="dark"]{--paper:#14171f;--raised:#1b1f29;--line:#2c303b;--text:#ece9e0;--mute:#93938c;--accent:#6fa590;--soft:#24352f;--chrome:#0b0d12;--warn:#e08a5c;--warnsoft:#3a2a20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;padding:40px 24px 80px}
+.page{max-width:900px;margin:0 auto}
+.eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+h1{font-family:Georgia,serif;font-size:1.8rem;margin:0 0 10px}
+.banner{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:.72rem;background:var(--warnsoft);color:var(--warn);padding:4px 10px;border-radius:6px;margin-bottom:24px}
+.row{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start}
+.col{width:300px}
+.cap{font-weight:700;font-size:.9rem;margin:0 0 10px;text-align:center}
+.note{font-size:.8rem;line-height:1.45;color:var(--mute);margin:12px 0 0}
+.note b{color:var(--accent)}
+.phone{width:300px;height:620px;background:var(--chrome);border-radius:46px;padding:14px}
+.screen{width:100%;height:100%;background:var(--raised);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.status{display:flex;justify-content:space-between;padding:8px 22px 2px;font-size:.72rem;font-weight:600}
+.nav{padding:6px 16px 8px;border-bottom:1px solid var(--line);font-weight:700;font-size:.95rem}
+.body{flex:1;overflow:hidden;padding:8px 12px;display:flex;flex-direction:column;gap:6px;font-size:.64rem}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.3)}
+.mute{color:var(--mute)}
+.strip{display:flex;justify-content:space-between;color:var(--mute);font-size:.56rem}
+.ctl{display:flex;align-items:center;gap:8px}
+.in{border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:var(--paper)}
+.in small{display:block;font-size:.5rem;color:var(--mute)}
+.in.new{border-color:var(--accent)}
+.tag{font-family:ui-monospace,Menlo,monospace;font-size:.5rem;letter-spacing:.06em;text-transform:uppercase;padding:2px 5px;border-radius:4px;background:var(--soft);color:var(--accent)}
+.tag.ex{background:var(--warnsoft);color:var(--warn)}
+.item{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px solid var(--line);font-weight:600}
+.item small{display:block;color:var(--mute);font-weight:400}.item .r{text-align:right;font-weight:400;color:var(--mute)}
+.dlg,.sheet{position:absolute;background:var(--raised);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:10px;font-size:.64rem}
+.dlg{left:14px;right:14px;top:70px}
+.sheet{left:0;right:0;bottom:0;border-radius:18px 18px 0 0;padding:12px 14px 16px;display:flex;flex-direction:column;gap:6px}
+.chk{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid var(--line)}
+.chk i{font-style:normal;width:12px;height:12px;border:1.5px solid var(--mute);border-radius:3px;display:inline-block;text-align:center;line-height:9px;font-size:.55rem}
+.chk i.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chk .h{margin-left:auto;color:var(--mute)}
+.chk.new{background:var(--soft)}
+.menu{background:var(--raised);border:1.5px solid var(--accent);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.menu div{padding:3px 8px}.menu div+div{border-top:1px solid var(--line)}.menu .new{background:var(--soft)}
+.acts{display:flex;justify-content:flex-end;gap:14px;margin-top:6px;color:var(--accent);font-weight:700}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:3px 8px;margin-right:4px}
+.chip.new{border-color:var(--accent);background:var(--soft)}
+.btn{background:var(--accent);color:#fff;text-align:center;padding:6px;border-radius:8px;font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:.55rem}
+.cal b{color:var(--mute);font-weight:400}.cal .sel{background:var(--accent);color:#fff;border-radius:50%}
+</style>
+<div class="page">
+<p class="eyebrow">REQ-043 slice (f)</p><h1>Date field clause and sort</h1><div class="banner">Mock: layout reference, not final design</div>
+<div class="row"><div class="col">
+<p class="cap">Add clause sheet, example date field</p>
+<div class="phone"><div class="screen"><div class="status"><span>9:41</span><span>5G</span></div>
+<div class="nav">Collection</div>
+<div class="body">
+<div class="in">Search</div>
+<div><span class="chip">Add clause +</span></div>
+<div class="strip"><span>42 matching items</span><span>$1,240.00</span><span>100.0%</span></div>
+<div class="ctl"><span class="mute">Sort</span><span class="in">gradedOn (example) &#9662;</span><span>&#8593;</span> <span class="tag">new: sorted by date, empty last</span></div>
+<div class="item"><div>Umbreon VMAX<small>Evolving Skies</small></div><div class="r">gradedOn: 2025-03-02</div></div>
+<div class="item"><div>Charizard ex<small>Surging Sparks</small></div><div class="r">gradedOn: 2025-11-18</div></div>
+<div class="item"><div>Pikachu ex<small>Surging Sparks</small></div><div class="r">gradedOn: --</div></div>
+</div>
+<div class="dim"></div>
+<div class="sheet"><b style="font-size:.8rem">Add clause</b>
+<div class="in new"><small>Field</small>gradedOn (example, not declared) <span class="tag ex">example</span></div>
+<div class="in new"><small>Operator</small>&gt;= &#9662; <span class="mute">(= != &gt; &gt;= &lt; &lt;=)</span></div>
+<div class="in new"><small>Value (date dialog, calendar mode by default)</small>2025-06-01 &#128197;</div>
+<div class="in new"><div class="cal"><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>31</span><span>1</span><span>2</span><span>3</span><span class="sel">4</span><span>5</span><span>6</span><span>7</span><span>8</span></div></div>
+<div class="btn">Add</div></div>
+</div></div>
+<p class="note"><b>Example only:</b> no date field is declared yet; gradedOn is a stand-in. <b>New:</b> a date-type field in the Field dropdown, the standard date dialog as the Value control, opening in calendar mode with typed entry available inside it (the calendar below sketches that dialog; the existing Value is a decimal text field or a dropdown), date ordering for the sort key with empty values last (existing sort behavior), and the date cell as <code>label: value</code>. <b>Existing:</b> Add clause sheet layout, Field and Operator dropdowns, Add button, Sort dropdown and direction toggle, strip.</p>
+</div></div></div>

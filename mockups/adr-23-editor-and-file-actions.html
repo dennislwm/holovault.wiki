@@ -1,0 +1,77 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ADR-23 custom fields editor and file actions</title>
+<style>
+:root{--paper:#f6f4ef;--raised:#fff;--line:#dcd8cc;--text:#1c1f26;--mute:#6b6a62;--accent:#3e6b5c;--soft:#dbe6e1;--chrome:#14171f;--warn:#b5582a;--warnsoft:#f3e0d4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#14171f;--raised:#1b1f29;--line:#2c303b;--text:#ece9e0;--mute:#93938c;--accent:#6fa590;--soft:#24352f;--chrome:#0b0d12;--warn:#e08a5c;--warnsoft:#3a2a20}}
+:root[data-theme="dark"]{--paper:#14171f;--raised:#1b1f29;--line:#2c303b;--text:#ece9e0;--mute:#93938c;--accent:#6fa590;--soft:#24352f;--chrome:#0b0d12;--warn:#e08a5c;--warnsoft:#3a2a20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;padding:40px 24px 80px}
+.page{max-width:900px;margin:0 auto}
+.eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+h1{font-family:Georgia,serif;font-size:1.8rem;margin:0 0 10px}
+.banner{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:.72rem;background:var(--warnsoft);color:var(--warn);padding:4px 10px;border-radius:6px;margin-bottom:24px}
+.row{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start}
+.col{width:300px}
+.cap{font-weight:700;font-size:.9rem;margin:0 0 10px;text-align:center}
+.note{font-size:.8rem;line-height:1.45;color:var(--mute);margin:12px 0 0}
+.note b{color:var(--accent)}
+.phone{width:300px;height:620px;background:var(--chrome);border-radius:46px;padding:14px}
+.screen{width:100%;height:100%;background:var(--raised);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.status{display:flex;justify-content:space-between;padding:8px 22px 2px;font-size:.72rem;font-weight:600}
+.nav{padding:6px 16px 8px;border-bottom:1px solid var(--line);font-weight:700;font-size:.95rem;display:flex;justify-content:space-between;align-items:center;position:relative}
+.ic{font-weight:400;font-size:1rem;display:flex;gap:14px}
+.body{flex:1;overflow:hidden;padding:8px 12px;display:flex;flex-direction:column;gap:6px;font-size:.64rem}
+.pager{display:flex;justify-content:space-between;align-items:center}
+.circ{width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.hint{text-align:center;color:var(--mute);font-size:.56rem}
+.hero{height:50px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--warn));color:#fff;font-weight:700;font-size:.78rem;padding:8px;display:flex;align-items:flex-end}
+.lbl{font-size:.54rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:2px}
+.ro{display:flex;padding:2px 0}.ro span:first-child{width:80px;color:var(--mute)}
+.in{border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:var(--paper)}
+.in small{display:block;font-size:.5rem;color:var(--mute)}
+.in.new{border-color:var(--accent)}
+.sec{border:1.5px solid var(--accent);border-radius:10px;padding:5px;display:flex;flex-direction:column;gap:4px}
+.tag{font-family:ui-monospace,Menlo,monospace;font-size:.5rem;letter-spacing:.06em;text-transform:uppercase;padding:2px 5px;border-radius:4px;background:var(--soft);color:var(--accent);align-self:flex-start}
+.save{background:var(--accent);color:#fff;text-align:center;padding:6px;border-radius:8px;font-weight:700}
+.menu{position:absolute;top:30px;right:8px;background:var(--raised);border:1.5px solid var(--accent);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.25);font-size:.68rem;z-index:2;min-width:150px}
+.menu div{padding:8px 12px}.menu div+div{border-top:1px solid var(--line)}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.25)}
+.list{padding:0}.item{padding:8px 4px;border-bottom:1px solid var(--line);font-weight:600}.item small{display:block;color:var(--mute);font-weight:400}
+</style>
+<div class="page">
+<p class="eyebrow">ADR-23</p><h1>Custom fields editor and file actions</h1><div class="banner">Mock: layout reference, not final design</div>
+<div class="row">
+<div class="col"><p class="cap">1. Item detail</p>
+<div class="phone"><div class="screen"><div class="status"><span>9:41</span><span>5G</span></div>
+<div class="nav">Item detail</div>
+<div class="body">
+<div class="pager"><div class="circ">&lsaquo;</div><b>3 / 42</b><div class="circ">&rsaquo;</div></div>
+<div class="hint">&larr; swipe also moves between cards &rarr;</div>
+<div class="hero">Charizard ex</div>
+<div class="lbl">Imported data</div>
+<div class="ro"><span>Set</span><span>Surging Sparks</span></div>
+<div class="ro"><span>Rarity</span><span>Special Illustration</span></div>
+<div class="lbl">Editable</div>
+<div class="in"><small>Name</small>Charizard ex</div>
+<div class="in"><small>Extra</small></div>
+<div class="sec"><span class="tag">new: Custom fields</span>
+<div class="in new"><small>serialNo</small>PSA-84729301</div>
+<div class="in new"><small>preGrade (choice: suggestions from values already used; typing a new one is allowed)</small>Near Mint<br><small>suggestions: Near Mint · Lightly Played (placeholder values)</small></div>
+<div class="in new"><small>addCost (decimal)</small>12.50</div>
+<div class="in new"><small>releasePrice (decimal)</small></div></div>
+<div class="save">Save</div>
+</div></div></div>
+<p class="note"><b>New:</b> the Custom fields section (serialNo text, preGrade choice with suggestions, two decimal inputs; releasePrice left empty to show empty is valid; a date-type field would show a date picker, none is declared yet). <b>Existing:</b> app bar title, circular prev/next with n / total, swipe hint, hero, imported rows, Name and Extra inputs, Save.</p></div>
+
+<div class="col"><p class="cap">2. Collection tab</p>
+<div class="phone"><div class="screen"><div class="status"><span>9:41</span><span>5G</span></div>
+<div class="nav">Collection<span class="ic"><span>&#8679;</span><span style="outline:1.5px solid var(--accent);border-radius:4px;padding:0 4px">&#8942;</span></span></div>
+<div class="body list">
+<div class="item">Charizard ex<small>Surging Sparks</small></div>
+<div class="item">Pikachu ex<small>Surging Sparks</small></div>
+<div class="item">Umbreon VMAX<small>Evolving Skies</small></div>
+</div>
+<div class="dim"></div>
+<div class="menu"><div>Export custom fields</div><div>Import custom fields</div></div>
+</div></div>
+<p class="note"><b>New:</b> the three-dot overflow menu (open) with Export custom fields and Import custom fields. <b>Existing:</b> app bar title and the single Import (file upload) icon action; the list body is only dimmed context.</p></div>
+</div></div>
