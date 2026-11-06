@@ -1,10 +1,10 @@
 ---
-status: Approved
+status: Accepted
 date: 2026-11-06
 deciders: dennislwm
 ---
 
-**Notes:** Drafted by the loop from an inbox RESEARCH brief (custom fields on a collection item). Operator ruling 2026-11-06 (second): the editor was briefly folded in as "Part A" after GATE A runs 1 to 3 (Revise, rung 1: no value could be entered), then split back out after runs 4 and 5 judged it REQ-shaped. It is now REQ-043, cited here as this ADR's precondition, and was closed as Done on loop-work later the same day (the editor, column generation, list columns, sorting and filtering on custom fields). Facts refreshed for GATE A run 7; code line numbers below are as at drafting and have since moved. Outside this ADR: everything in REQ-043. Option 1 is the ponytail winner (rung 5, already-installed dependency). Jev row M, per option: Option 1 0.86, Option 2 0.94, Option 3 0.78. GATE B: Accept, Option 1 (operator, 2026-11-06), after the Option comparison below; REQ-047 filed.
+**Notes:** Drafted by the loop from an inbox RESEARCH brief (custom fields on a collection item). Operator ruling 2026-11-06 (second): the editor was briefly folded in as "Part A" after GATE A runs 1 to 3 (Revise, rung 1: no value could be entered), then split back out after runs 4 and 5 judged it REQ-shaped. It is now REQ-043, cited here as this ADR's precondition, and was closed as Done on loop-work later the same day (the editor, column generation, list columns, sorting and filtering on custom fields). Facts refreshed for GATE A run 7; code line numbers below are as at drafting and have since moved. Outside this ADR: everything in REQ-043. Option 1 is the ponytail winner (rung 5, already-installed dependency). Jev row M, per option: Option 1 0.86, Option 2 0.94, Option 3 0.78. GATE B: Accept, Option 1 (operator, 2026-11-06), after the Option comparison below; REQ-047 filed. GATE C: Pass on REQ-047 (loop-work@f20e1b4), status Accepted.
 
 # User wants to carry their own custom-field values to a file and back on their own, without re-importing the collection and without losing values for items that have dropped out of the import
 
@@ -197,7 +197,7 @@ Chosen option: **Option 1**, save and pick through the file dialogs. GATE B:
 Accept, Option 1 (operator, 2026-11-06), after the Option comparison, which scored
 it highest on 7 of 12 axes (mean 2.77 against 2.23 and 1.98). It is also the
 ponytail winner (rung 5: the file picker is already installed). Status is
-Approved; it becomes Accepted when GATE C passes on the implementing REQ.
+Accepted: GATE C passed on the implementing REQ-047 (loop-work@f20e1b4).
 
 ## Consequences
 
