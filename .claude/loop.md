@@ -400,7 +400,8 @@ finding, not informational. If this diff introduces a new operator-facing
 manual/usage step (a one-time setup action or a repeatable "how do I use
 this" instruction), confirm `README.md` documents it -- same severity as a
 missing idempotency test, not informational. Reject -> leave the ADR
-Approved, STOP, surface findings. Revise -> fix once. Pass -> flip the ADR
+Approved, STOP, surface findings. Revise -> fix, then re-run GATE C; up to
+twice per tick, shared with in-place Coverage fixes. Pass -> flip the ADR
 to Accepted and update `Decisions.md`.
 
 **Code ladder.** The work step climbs these rungs before writing code (not
@@ -449,13 +450,18 @@ verifier grades every test the diff adds or changes against them, in order:
 4. Third parties (packages, platform APIs) are never tested and never faked.
    Test how the project's code treats a missing or odd field, as plain input.
    A human runs one real on-device run to confirm wiring.
-5. Reuse before writing. Before adding a helper, fixture or setUp/tearDown
+5. Never loosen an existing test's assertion to get green. When a change
+   makes an existing test fail, fix the code, or tighten the test's finder to
+   the thing it was written to check. The verifier compares the diff's
+   changed assertions against their parents; a weaker one (`findsOneWidget`
+   to `findsWidgets`, a dropped `expect`, a wider matcher) is blocking.
+6. Reuse before writing. Before adding a helper, fixture or setUp/tearDown
    block, grep `test/` for the same name or shape. A second copy is a
    non-blocking finding; the fix is to move the first to the shared helper
    file and extend it with a parameter. A class is justified only when it
    owns state or a lifecycle; anything else stays a top-level function.
 
-A violation of rung 1, 2, 3 or 4 is blocking, same severity as a missing
+A violation of rung 1, 2, 3, 4 or 5 is blocking, same severity as a missing
 idempotency test. One more mandatory stated line from the verifier, same shape
 as `Invariants:`: `Test ladder: pass` / `Test ladder: n/a -- no test in diff` /
 `Test ladder: VIOLATION -- <rung>, <test>`. One more mandatory line for each
@@ -484,12 +490,17 @@ park-and-continue already print their outcomes.
 / `Coverage: gap found -- <description>`. Reads the originating ADR's
 Considered Options and Consequences, not just this REQ's own text, and
 checks whether the just-implemented diff leaves a named site or behavior
-uncovered. Non-blocking -- a coverage gap does not invalidate the current
-REQ's own Pass; on `gap found`, the TICK (not the verifier) files the new
-REQ immediately (status Open, Notes citing both the ADR and this REQ),
-same tick, no extra gate, since GATE C's own trace already verified the
-gap the same way a defect claim would be verified. Also PRINT the new
-REQ's number and one-line description at tick end, same as the
+uncovered. A gap that is filed, not fixed, does not invalidate the current
+REQ's own Pass. On `gap found`, the TICK (not the verifier) fixes it in
+place when ANY ONE holds: (1) it is a mismatch against this REQ's own text
+or its cited mock; (2) the tick has confirmed from the code or data that it
+is real; (3) the fix stays in files this diff already touched. A fix is a
+Revise: GATE C re-runs on the new diff. When none holds, when the gap still
+stands after the revise budget, or when it needs operator input, file the
+new REQ immediately (status Open, Notes citing both the ADR and this REQ),
+same tick, no extra gate. State the outcome: `Coverage: gap found -- fixed
+in place (test N)` or `-- filed REQ-NNN`. Also PRINT any new REQ's number
+and one-line description, and any in-place fix, at tick end, same as the
 Invariants check's own new-invariant print.
 
 **Duplication check.** One more mandatory stated line, same shape as
