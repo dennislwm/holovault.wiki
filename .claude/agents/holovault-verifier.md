@@ -135,12 +135,21 @@ You grade three kinds of artifact:
    `16holovault/README.md` doesn't document it -- same severity as a
    missing idempotency test.
 
+   If the diff adds or changes code (not tests), grade it against the Code
+   ladder in `16holovault.wiki/.claude/loop.md` section 6 (the rungs live
+   there only); findings are non-blocking. State one line, always: `Code
+   ladder: pass` / `Code ladder: n/a -- no code in diff` / `Code ladder:
+   finding -- <rung>, <site>`.
+
    If the diff adds or changes a test, grade it against the Test ladder in
    `16holovault.wiki/.claude/loop.md` section 6 (read it; the rungs live
    there only). A violation of rung 1, 2, 3 or 4 is blocking, same severity
-   as a missing idempotency test; rung 0 is non-blocking. State one line,
+   as a missing idempotency test; rungs 0 and 5 are non-blocking. State one line,
    always: `Test ladder: pass` / `Test ladder: n/a -- no test in diff` /
-   `Test ladder: VIOLATION -- <rung>, <test>`.
+   `Test ladder: VIOLATION -- <rung>, <test>`. For each test the diff
+   adds, also state the `Test why:` line defined in loop.md section 6 (the
+   `why` answer; the tick adds the Jev score), and state the `Test reuse:`
+   line.
 
    Read `16holovault.wiki/Implementation.md`'s Invariants section (once it
    exists) and check the diff against every listed invariant. State one

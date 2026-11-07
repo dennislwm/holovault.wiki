@@ -374,13 +374,38 @@ missing idempotency test, not informational. Reject -> leave the ADR
 Approved, STOP, surface findings. Revise -> fix once. Pass -> flip the ADR
 to Accepted and update `Decisions.md`.
 
+**Code ladder.** The work step climbs these rungs before writing code (not
+tests); the verifier grades every diff that adds or changes code against
+them, in order:
+
+1. Does this need to exist? A speculative need is skipped.
+2. Already in this codebase? Reuse it. A near-duplicate is extended with a
+   parameter, never copied. The Duplication check below grades this rung.
+3. The standard library does it? Use it.
+4. A native platform feature covers it? Use it.
+5. An already-installed dependency solves it? Use it; never add one for
+   what a few lines can do.
+6. Can it be one line? One line.
+7. Only then, the minimum code that works. A class is justified only when
+   it owns state or a lifecycle; anything else stays a function.
+
+A finding is non-blocking. One more mandatory stated line from the verifier:
+`Code ladder: pass` / `Code ladder: n/a -- no code in diff` / `Code ladder:
+finding -- <rung>, <site>`.
+
 **Test ladder.** Tests live in `../16holovault/test/` and run through
 `make test`. The work step climbs these rungs before writing a test; the
 verifier grades every test the diff adds or changes against them, in order:
 
-0. Does the test guard behavior that would break silently if changed? Judged
-   by reading the diff, with Jev row T (strictly above 0.6) when available. A
-   test that guards nothing is a non-blocking finding.
+0. Why does this test need to exist? (1) New path: `make coverage` with and
+   without the test; does it hit lines or branches in `lib/` no other test
+   hits? (2) Distinct claim: the verifier states the test's one claim and
+   runs the `why` check on it: one question against the nearest test calling
+   the same function or screen symbol, answered by reading both. The tick
+   passes the answer and test source to Jev row T (strictly above 0.6);
+   without Jev the `why` answer decides. Passes on either. Neither is a
+   non-blocking finding recommending review. Idempotency and rung 2/3 tests
+   are exempt.
 1. Test only the project's own logic, as a pure function: arguments in, result
    out. No mocks, stubs, fakes or monkeypatching. If the logic is tangled with
    I/O or widget state, split the pure part out first. A project that must stub
@@ -395,11 +420,20 @@ verifier grades every test the diff adds or changes against them, in order:
 4. Third parties (packages, platform APIs) are never tested and never faked.
    Test how the project's code treats a missing or odd field, as plain input.
    A human runs one real on-device run to confirm wiring.
+5. Reuse before writing. Before adding a helper, fixture or setUp/tearDown
+   block, grep `test/` for the same name or shape. A second copy is a
+   non-blocking finding; the fix is to move the first to the shared helper
+   file and extend it with a parameter. A class is justified only when it
+   owns state or a lifecycle; anything else stays a top-level function.
 
 A violation of rung 1, 2, 3 or 4 is blocking, same severity as a missing
 idempotency test. One more mandatory stated line from the verifier, same shape
 as `Invariants:`: `Test ladder: pass` / `Test ladder: n/a -- no test in diff` /
-`Test ladder: VIOLATION -- <rung>, <test>`.
+`Test ladder: VIOLATION -- <rung>, <test>`. One more mandatory line for each
+test the diff adds, non-blocking: `Test why: <test> -- claim: <claim>, nearest
+<file: test>, distinct|overlaps|unverified`; the tick appends `Jev: <p>`. One
+more mandatory non-blocking line, always: `Test reuse: none` / `Test reuse:
+repeats <file: name>`.
 
 **Invariants check.** One more mandatory stated line from the verifier,
 same shape as `Permission prompts:`, three outcomes: `Invariants: no
