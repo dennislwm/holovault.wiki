@@ -270,11 +270,9 @@ Do not build a lockfile for this -- these two checks cost one command each.
 
 3. Push the default branch.
 
-   Push with `git -C <repo> push origin <default branch>`, here and in step
-   4. Plain `git push` and `cd <repo> && git push` match the
-   `Bash(git push*)` deny in `.claude/settings.json`; the `-C` form is covered
-   by the existing `Bash(git -C <repo> *)` allow, so no settings change is
-   needed.
+   Push with `git -C <repo> push origin <default branch>`, here and in step 4;
+   plain `git push` and `cd <repo> && git push` match the `Bash(git push*)`
+   deny in `.claude/settings.json`.
 
    If the push output mentions bypassing a rule (e.g. GitHub's
    `remote: Bypassed rule violations for refs/heads/main`), record that in the
@@ -287,10 +285,9 @@ Do not build a lockfile for this -- these two checks cost one command each.
    committed there, per the wire-back rule above; a `Proposed` record parked
    at GATE B is not), so this is the normal case, not an exception:
    `git add`/`commit`/`push` on the wiki's default branch before the next
-   step's assertion. Run `git -C <wiki> status --short` first and stop to
-   report if any path is not a loop record (a decision, its mock, the
-   `Decisions.md` index, a `Requirements.md` or `Implementation.md` row), so
-   unrelated half-edits are not swept into the commit.
+   step's assertion. Stage only loop records (`decisions/`, `mockups/`,
+   `Decisions.md`, `Requirements.md`, `Implementation.md`); stop and report if
+   anything else is dirty.
 
 5. Assert clean, do not tidy:
    - working tree clean in both repos
@@ -307,8 +304,7 @@ Deliberately absent: a ponytail review pass (GATE C already applies the
 ponytail rubric to every diff the loop produces) and a commit step for the
 code repo (the loop commits its own work; anything uncommitted in
 `../16holovault` at `land loop` time is the loop-may-be-running signal firing,
-not work for `land loop` to finish). The wiki is the one exception: step 4
-commits it.
+not work for `land loop` to finish).
 
 ### `sync wiki`
 
