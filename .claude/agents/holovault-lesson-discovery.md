@@ -173,7 +173,7 @@ EVIDENCE: <url or file -- what it shows>  [one per line]
 LOCAL: <file:value you read in ../16holovault to ground this, or "not checked">
 SOURCE: pyholofoil-adr-NN | radar
 SCOPE: category-tier gap -- <alternative 1: what it solves>, <alternative 2: what it solves>  [per the Category-tier gate above -- required, never same-tier]
-DEFECTS: <file:line -- one line describing the defect>  [zero or more]
+DEFECTS: <file:line in ../16holovault -- one line describing the defect>  [zero or more, code repo only]
 ```
 
 Or, if nothing survives:
@@ -183,6 +183,9 @@ PERMISSION PROMPTS: <none | <call> -- <why>>
 NOTHING: <why -- what you checked and what each candidate failed on>
 ```
 
-Report every defect you notice while investigating, even one unrelated to
-the candidate -- those findings are often worth more than the ADR that
-surfaced them, and are lost if only mentioned in passing.
+Report every defect you notice in the code repo while investigating, even
+one unrelated to the candidate -- those findings are often worth more than
+the ADR that surfaced them, and are lost if only mentioned in passing.
+A defect is the behaviour of ../16holovault (a function, a screen, a test).
+A stale pointer, line number or count in a wiki document is not one: leave
+it out; wiki documents are fixed in place.
