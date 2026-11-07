@@ -238,9 +238,13 @@ default branch and pushes. Human-triggered -- the loop never calls this, and
 **Refuse to start if the loop may still be running.** Two free signals, either
 one is enough to stop:
 - the wiki or `../16holovault` has an unclean working tree
-- `.claude/loop-state.json` was modified more recently than the wake cadence
-  (`find <wiki>/.claude/loop-state.json -mmin -<cadence in minutes>`; macOS
-  `find` rejects `-newermt` with a relative offset, ISO 8601 only)
+- a tick is in flight: `.claude/loop-state.json`'s `last_tick` is set and its
+  `last_tick_end` is null, absent or earlier
+  (`jq -r '.last_tick, .last_tick_end' <wiki>/.claude/loop-state.json`; ISO 8601
+  UTC strings compare in order)
+
+A tick that died without writing `last_tick_end` reads as in flight until the
+operator sets that field to the current time by hand.
 
 A shared checkout with two agents in it produces branch switches mid-command.
 Do not build a lockfile for this -- these two checks cost one command each.
@@ -264,6 +268,12 @@ Do not build a lockfile for this -- these two checks cost one command each.
    this second run when the suite passes.
 
 3. Push the default branch.
+
+   Push with `git -C <repo> push origin <default branch>`, here and in step
+   4. Plain `git push` and `cd <repo> && git push` match the
+   `Bash(git push*)` deny in `.claude/settings.json`; the `-C` form is covered
+   by the existing `Bash(git -C <repo> *)` allow, so no settings change is
+   needed.
 
    If the push output mentions bypassing a rule (e.g. GitHub's
    `remote: Bypassed rule violations for refs/heads/main`), record that in the

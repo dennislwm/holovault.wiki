@@ -471,6 +471,13 @@ At the START of every tick, before dispatch: write the current timestamp
 to `.claude/loop-state.json`'s `last_tick` field -- this is what the next
 firing compares against.
 
+At the END of every tick, on every exit path (work finished, Setup drift
+stop, self-stop, a NOTHING verdict, a GATE Reject, an escalation stop), write
+the current timestamp to `.claude/loop-state.json`'s `last_tick_end`. A tick is
+in flight when `last_tick` is set and `last_tick_end` is null, absent or
+earlier than it. `land loop` reads this pair; the cron firing's no-op check
+still reads `last_tick` alone.
+
 No primary/fallback split, no re-arming -- one recurring job is the whole
 mechanism. `CronCreate`'s recurring jobs auto-expire after 7 days -- re-arm
 once if that's ever hit.
