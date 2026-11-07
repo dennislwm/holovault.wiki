@@ -126,7 +126,8 @@ b. else any Open LOOP-SURFACED requirement (an ADR-derived REQ, a confirmed
    defect recorded as a REQ, or any other REQ this loop itself produced)
    -> fix it, LAZIEST first (fewest lines and files, not oldest), skipping
    any marked `blocked:`. Loop-surfaced means its Notes carry a recorded
-   GATE A Pass verdict. A pre-loop backlog REQ -- one a human added directly
+   GATE A Pass verdict and, for an ADR-derived REQ filed after GATE R
+   existed, a GATE R Pass. A pre-loop backlog REQ -- one a human added directly
    via `add req`, never gated -- is NEVER loop-surfaced, whatever evidence
    it carries: provenance, not evidence quality, is what bars it, or any
    backlog item becomes eligible simply by being annotated later. The
@@ -299,7 +300,8 @@ human is present.
   ADR-NN -- <name>`, ALSO flip ADR-NN's status to `Superseded` and update
   `Implementation.md`'s invariant entry to match the new mechanism, same
   tick, no separate gate -- the human's Accept on this record IS the
-  decision to supersede the old one, not a second question.
+  decision to supersede the old one, not a second question. Then run GATE R
+  (4a) on the filed REQ, same tick, before Implement.
 - Edit -> apply the changes; re-run GATE A; pass -> Approved.
 - Defer -> add a `Deferred.md` entry with an "Add when" trigger and erase
   the ADR; the deferral entry is the record.
@@ -338,6 +340,33 @@ skip, no wasted research. Additive list -- append axes, never remove one already
 for.
 
 Commit Approved, Rejected, AND Held records.
+
+## 4a. GATE R (automated, REQ against its ADR option and mock)
+
+Runs in the same tick as GATE B's Accept, right after the REQ is filed and
+before Implement. Dispatched to the verifier subagent
+(`agents/holovault-verifier.md`). Grades the REQ's text only, never code:
+GATE A grades the ADR, GATE C grades the diff, and until now nothing graded
+the REQ that sits between them.
+
+Verdict vocabulary is the same as GATE A: exactly one of **Reject / Revise /
+Pass**. The verifier states three lines, always:
+
+- `Option: <accepted option> -- mirrored` / `Option: -- drops <element>`.
+  Every behavior the accepted option's Decision Outcome names appears in the
+  REQ description.
+- `Mock cited: <path>` / `Mock cited: none, option has no UI` / `Mock cited:
+  missing`. A UI-bearing accepted option's REQ Notes must cite its mock path.
+  BLOCKING if missing.
+- `Mock elements: covered` / `Mock elements: <element> not in REQ`. The
+  verifier lists every visible element in the mock itself (do not rely on a
+  "New:" note; most mocks have none) and checks each appears in the REQ
+  description or is stated as out of scope with a reason. BLOCKING if not.
+
+Revise -> the tick edits the REQ once and re-runs GATE R. Reject -> append
+the findings VERBATIM to the REQ's Notes under `GATE R:`, mark the REQ
+`blocked: <reason>`, leave the ADR `Approved`, PRINT the findings, STOP.
+Pass -> append `GATE R: Pass` to the REQ's Notes and proceed to Implement.
 
 ## 5. Implement
 
