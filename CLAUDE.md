@@ -134,7 +134,7 @@ When `/wiki` is invoked without a recognized command, respond with:
 
 > This is the **holovault** wiki -- requirements, decisions, and test triage for a Flutter iOS app that imports and browses TCG CSV/JSON collection data.
 >
-> Commands: `triage` | `add req` | `create flutter` | `check flutter` | `check loop` | `create loop` | `land loop` | `sync wiki`
+> Commands: `triage` | `add req` | `create flutter` | `check flutter` | `check loop` | `create loop` | `loop once` | `land loop` | `sync wiki`
 
 Then stop. Do not run triage automatically.
 
@@ -228,6 +228,13 @@ Read-only audit of an autonomous-loop setup for this project. Given
 
 That agent's own Audit mode owns the full checklist and the post-run
 prompt-audit step. No file edits either way.
+
+### `loop once`
+
+Runs exactly one tick of `.claude/loop.md` (Setup through its exit), then
+stops. It arms no recurring cron job and does not reschedule itself;
+Setup's cron self-heal is skipped. Report the dispatch rung taken, the gate
+verdicts, and what waits on the human.
 
 ### `land loop`
 

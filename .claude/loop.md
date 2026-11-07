@@ -47,6 +47,9 @@ notice it's missing, and do not skip this because a tick ran recently
 survived). A job that must be remembered into existence each session is not
 reliable on its own.
 
+A one-shot tick (`loop once`, see the wiki's CLAUDE.md) skips this
+self-heal and arms no job.
+
 ## Discover source (answers "what should discover READ to find a decision
 candidate?")
 
