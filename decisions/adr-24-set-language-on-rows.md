@@ -1,5 +1,5 @@
 ---
-status: Approved
+status: Accepted
 date: 2026-11-07
 deciders: dennislwm
 ---
@@ -76,7 +76,7 @@ Extend `tool/generate_overrides_schema.dart` (the existing 139-line generator be
 
 ## Decision Outcome
 
-Chosen option: **Option 3** (import the lookup JSON through the file dialogs). GATE B: Accept, Option 3, by the operator on 2026-11-07; the reason was not stated, so none is recorded here. Status is Approved, not yet implemented; GATE C moves it to Accepted. REQ-052 carries the work. The ponytail ladder winner, labelled for the human gate, was **Option 4**, on rung 2 (already in this codebase). The generator exists, already reads JSON and fails closed, and needs no new runtime path, asset declaration or schema change. This replaces the earlier label (Option 1). That label rested on `rootBundle` being native (rung 4) and on a premise that was wrong; rung 2 outranks rung 4. Option 1 is close behind and is the choice if you would rather not extend the generator. Option 3 is the choice if a new set must reach the phone without a rebuild.
+Chosen option: **Option 3** (import the lookup JSON through the file dialogs). GATE B: Accept, Option 3, by the operator on 2026-11-07; the reason was not stated, so none is recorded here. Implemented as REQ-052 on loop-work (commit f64b162); GATE C: Pass on 2026-11-07, so the status is Accepted. Not landed to main and not pushed. The ponytail ladder winner, labelled for the human gate, was **Option 4**, on rung 2 (already in this codebase). The generator exists, already reads JSON and fails closed, and needs no new runtime path, asset declaration or schema change. This replaces the earlier label (Option 1). That label rested on `rootBundle` being native (rung 4) and on a premise that was wrong; rung 2 outranks rung 4. Option 1 is close behind and is the choice if you would rather not extend the generator. Option 3 is the choice if a new set must reach the phone without a rebuild.
 
 The open questions the brief left, and where they land:
 
