@@ -237,7 +237,8 @@ default branch and pushes. Human-triggered -- the loop never calls this, and
 
 **Refuse to start if the loop may still be running.** Two free signals, either
 one is enough to stop:
-- the wiki or `../16holovault` has an unclean working tree
+- `../16holovault` has an unclean working tree (the wiki is not checked here:
+  step 4 commits it)
 - a tick is in flight: `.claude/loop-state.json`'s `last_tick` is set and its
   `last_tick_end` is null, absent or earlier
   (`jq -r '.last_tick, .last_tick_end' <wiki>/.claude/loop-state.json`; ISO 8601
@@ -283,9 +284,13 @@ Do not build a lockfile for this -- these two checks cost one command each.
 
 4. Commit and push the wiki. GATE B/C's own convention already leaves it
    dirty on a productive tick (`Approved`/`Rejected`/`Held` records are
-   committed there, per the wire-back rule above), so this is the normal
-   case, not an exception: `git add`/`commit`/`push` on the wiki's default
-   branch before the next step's assertion.
+   committed there, per the wire-back rule above; a `Proposed` record parked
+   at GATE B is not), so this is the normal case, not an exception:
+   `git add`/`commit`/`push` on the wiki's default branch before the next
+   step's assertion. Run `git -C <wiki> status --short` first and stop to
+   report if any path is not a loop record (a decision, its mock, the
+   `Decisions.md` index, a `Requirements.md` or `Implementation.md` row), so
+   unrelated half-edits are not swept into the commit.
 
 5. Assert clean, do not tidy:
    - working tree clean in both repos
@@ -299,9 +304,11 @@ Output: a short report -- what merged, test result, whether a rule was
 bypassed, clean-state assertions. No file edits.
 
 Deliberately absent: a ponytail review pass (GATE C already applies the
-ponytail rubric to every diff the loop produces) and a commit step (the loop
-commits its own work; anything uncommitted at `land loop` time is the
-loop-may-be-running signal firing, not work for `land loop` to finish).
+ponytail rubric to every diff the loop produces) and a commit step for the
+code repo (the loop commits its own work; anything uncommitted in
+`../16holovault` at `land loop` time is the loop-may-be-running signal firing,
+not work for `land loop` to finish). The wiki is the one exception: step 4
+commits it.
 
 ### `sync wiki`
 
