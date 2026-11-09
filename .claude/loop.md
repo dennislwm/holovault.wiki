@@ -460,8 +460,13 @@ verifier grades every test the diff adds or changes against them, in order:
    non-blocking finding; the fix is to move the first to the shared helper
    file and extend it with a parameter. A class is justified only when it
    owns state or a lifecycle; anything else stays a top-level function.
+7. A test the diff adds or changes must not name a key from a config the
+   operator may edit; it uses a fixture config in the shared test helper
+   file, so an allowed config edit breaks no test. The verifier lists the
+   committed config files the code reads, greps the changed tests for the
+   keys they declare and reads each hit.
 
-A violation of rung 1, 2, 3, 4 or 5 is blocking, same severity as a missing
+A violation of rung 1, 2, 3, 4, 5 or 7 is blocking, same severity as a missing
 idempotency test. One more mandatory stated line from the verifier, same shape
 as `Invariants:`: `Test ladder: pass` / `Test ladder: n/a -- no test in diff` /
 `Test ladder: VIOLATION -- <rung>, <test>`. One more mandatory line for each

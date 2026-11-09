@@ -143,8 +143,7 @@ You grade four kinds of artifact:
 
    If the diff adds or changes a test, grade it against the Test ladder in
    `16holovault.wiki/.claude/loop.md` section 6 (read it; the rungs live
-   there only). A violation of rung 1, 2, 3, 4 or 5 is blocking, same severity
-   as a missing idempotency test; rungs 0 and 6 are non-blocking. State one line,
+   there only, including which rungs are blocking). State one line,
    always: `Test ladder: pass` / `Test ladder: n/a -- no test in diff` /
    `Test ladder: VIOLATION -- <rung>, <test>`. For each test the diff
    adds, also state the `Test why:` line defined in loop.md section 6 (the
