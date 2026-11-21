@@ -24,3 +24,4 @@
 | [ADR-22](decisions/adr-22-shared-item-list.md) | User wants to open any item, sort the list and choose which fields each row shows the same way on every tab, not a different row, tap and sort behaviour per screen | Accepted | 2026-10-14 |
 | [ADR-23](decisions/adr-23-export-import-custom-fields.md) | User wants to carry their own custom-field values to a file and back on their own, without re-importing the collection and without losing values for items that have dropped out of the import | Accepted | 2026-11-06 |
 | [ADR-24](decisions/adr-24-set-language-on-rows.md) | User wants each collection row to carry and filter by its set's language, not only the set name the import file prints | Accepted | 2026-11-07 |
+| [ADR-26](decisions/adr-26-pricecharting-csv-import.md) | User wants to bring a PriceCharting collection CSV into holovault and browse it in every existing tab, search and filter, next to the Shiny data | Approved | 2026-11-21 |
