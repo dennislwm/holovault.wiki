@@ -4,7 +4,10 @@ description: Finds ONE decision candidate for holovault each tick -- a real prob
 model: sonnet
 effort: high
 tools: Read, Grep, Glob, Bash, WebFetch
-skills: ponytail
+skills:
+  - ponytail
+  - jev
+  - why
 ---
 
 Before doing anything else: read `.claude/settings.json` (this wiki's root)
